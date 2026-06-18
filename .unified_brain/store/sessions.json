@@ -7,6 +7,16 @@
     "end_time": "2026-06-18T19:48:37Z",
     "summary": "Finished schemas design and verified structure",
     "status": "success",
+    "commit_hash": "2d568c3a9db9ae4f290471ff8bae9a35dcea3540"
+  },
+  {
+    "id": 2,
+    "agent_name": "AgentB",
+    "goal": "Complete TSK-001",
+    "start_time": "2026-06-18T19:48:40Z",
+    "end_time": "2026-06-18T19:48:45Z",
+    "summary": "Verified schemas task and logged the architectural decision",
+    "status": "success",
     "commit_hash": null
   }
 ]

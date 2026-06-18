@@ -30,5 +30,37 @@
     "target_type": "session",
     "target_id": "1",
     "timestamp": "2026-06-18T19:48:37Z"
+  },
+  {
+    "event_id": "EVT-293AEF9A",
+    "agent_name": "AgentB",
+    "action": "start",
+    "target_type": "session",
+    "target_id": "2",
+    "timestamp": "2026-06-18T19:48:40Z"
+  },
+  {
+    "event_id": "EVT-86121B8A",
+    "agent_name": "AgentB",
+    "action": "update",
+    "target_type": "task",
+    "target_id": "TSK-001",
+    "timestamp": "2026-06-18T19:48:42Z"
+  },
+  {
+    "event_id": "EVT-C04D392A",
+    "agent_name": "AgentB",
+    "action": "create",
+    "target_type": "decision",
+    "target_id": "DEC-5C2BD0",
+    "timestamp": "2026-06-18T19:48:43Z"
+  },
+  {
+    "event_id": "EVT-8DA9D669",
+    "agent_name": "AgentB",
+    "action": "end",
+    "target_type": "session",
+    "target_id": "2",
+    "timestamp": "2026-06-18T19:48:45Z"
   }
 ]

@@ -5,9 +5,19 @@
   "goal": "Prove collaboration",
   "current_phase": "MVP",
   "status": "active",
-  "last_updated": "2026-06-18T19:48:37Z",
+  "last_updated": "2026-06-18T19:48:45Z",
   "current_session": null,
   "recent_sessions": [
+    {
+      "id": 2,
+      "agent_name": "AgentB",
+      "goal": "Complete TSK-001",
+      "status": "success",
+      "summary": "Verified schemas task and logged the architectural decision",
+      "start_time": "2026-06-18T19:48:40Z",
+      "end_time": "2026-06-18T19:48:45Z",
+      "commit_hash": null
+    },
     {
       "id": 1,
       "agent_name": "AgentA",
@@ -16,7 +26,7 @@
       "summary": "Finished schemas design and verified structure",
       "start_time": "2026-06-18T19:48:34Z",
       "end_time": "2026-06-18T19:48:37Z",
-      "commit_hash": null
+      "commit_hash": "2d568c3a9db9ae4f290471ff8bae9a35dcea3540"
     }
   ],
   "tasks": [
@@ -24,13 +34,22 @@
       "id": "TSK-001",
       "title": "Define schemas",
       "description": "Create base types and event model",
-      "status": "todo",
-      "assigned_agent": null,
+      "status": "completed",
+      "assigned_agent": "AgentB",
       "created_at": "2026-06-18T19:48:36Z",
-      "updated_at": "2026-06-18T19:48:36Z"
+      "updated_at": "2026-06-18T19:48:42Z"
     }
   ],
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "DEC-5C2BD0",
+      "title": "Finalize MVP Schema",
+      "context": "Verify state is consistent",
+      "decision": "Use JSON/SQLite hybrid",
+      "consequences": "Guarantees zero merge conflicts in Git history",
+      "created_at": "2026-06-18T19:48:43Z"
+    }
+  ],
   "events": [
     {
       "event_id": "EVT-1D0795D9",
@@ -63,6 +82,38 @@
       "target_type": "session",
       "target_id": "1",
       "timestamp": "2026-06-18T19:48:37Z"
+    },
+    {
+      "event_id": "EVT-293AEF9A",
+      "agent_name": "AgentB",
+      "action": "start",
+      "target_type": "session",
+      "target_id": "2",
+      "timestamp": "2026-06-18T19:48:40Z"
+    },
+    {
+      "event_id": "EVT-86121B8A",
+      "agent_name": "AgentB",
+      "action": "update",
+      "target_type": "task",
+      "target_id": "TSK-001",
+      "timestamp": "2026-06-18T19:48:42Z"
+    },
+    {
+      "event_id": "EVT-C04D392A",
+      "agent_name": "AgentB",
+      "action": "create",
+      "target_type": "decision",
+      "target_id": "DEC-5C2BD0",
+      "timestamp": "2026-06-18T19:48:43Z"
+    },
+    {
+      "event_id": "EVT-8DA9D669",
+      "agent_name": "AgentB",
+      "action": "end",
+      "target_type": "session",
+      "target_id": "2",
+      "timestamp": "2026-06-18T19:48:45Z"
     }
   ]
 }

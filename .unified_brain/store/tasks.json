@@ -3,9 +3,9 @@
     "id": "TSK-001",
     "title": "Define schemas",
     "description": "Create base types and event model",
-    "status": "todo",
-    "assigned_agent": null,
+    "status": "completed",
+    "assigned_agent": "AgentB",
     "created_at": "2026-06-18T19:48:36Z",
-    "updated_at": "2026-06-18T19:48:36Z"
+    "updated_at": "2026-06-18T19:48:42Z"
   }
 ]
