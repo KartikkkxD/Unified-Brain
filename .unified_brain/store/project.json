@@ -1,10 +1,10 @@
 {
-  "project_id": "PRJ-A98BD814",
-  "name": "Unified Brain",
-  "description": "Shared Memory System",
-  "goal": "Prove collaboration",
+  "project_id": "PRJ-242FD2B8",
+  "name": "Unified Brain Test",
+  "description": "Testing shared memory",
+  "goal": "Verify multi-agent persistence",
   "current_phase": "MVP",
   "status": "active",
-  "created_at": "2026-06-18T19:48:32Z",
-  "updated_at": "2026-06-18T19:48:32Z"
+  "created_at": "2026-06-18T19:54:43Z",
+  "updated_at": "2026-06-18T19:54:43Z"
 }

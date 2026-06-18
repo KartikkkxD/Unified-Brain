@@ -1,13 +1,33 @@
 {
-  "project_name": "Unified Brain",
-  "project_id": "PRJ-A98BD814",
-  "description": "Shared Memory System",
-  "goal": "Prove collaboration",
+  "project_name": "Unified Brain Test",
+  "project_id": "PRJ-242FD2B8",
+  "description": "Testing shared memory",
+  "goal": "Verify multi-agent persistence",
   "current_phase": "MVP",
   "status": "active",
-  "last_updated": "2026-06-18T19:49:12Z",
+  "last_updated": "2026-06-18T20:07:26Z",
   "current_session": null,
   "recent_sessions": [
+    {
+      "id": 4,
+      "agent_name": "Gemini",
+      "goal": "Continue project",
+      "status": "success",
+      "summary": "Completed task TSK-001 by verifying that the memory schemas (Project, Session, Task, Decision, Event) are correctly defined in core/models.py, storage is implemented in core/storage.py, and unit tests pass.",
+      "start_time": "2026-06-18T20:01:25Z",
+      "end_time": "2026-06-18T20:07:26Z",
+      "commit_hash": null
+    },
+    {
+      "id": 3,
+      "agent_name": "Kartikay",
+      "goal": "Create first task",
+      "status": "success",
+      "summary": "Created initial task and verified storage",
+      "start_time": "2026-06-18T19:54:54Z",
+      "end_time": "2026-06-18T20:01:13Z",
+      "commit_hash": null
+    },
     {
       "id": 2,
       "agent_name": "AgentB",
@@ -16,7 +36,7 @@
       "summary": "Verified schemas task and logged the architectural decision",
       "start_time": "2026-06-18T19:48:40Z",
       "end_time": "2026-06-18T19:48:45Z",
-      "commit_hash": "588ef190997899ff028bc2de778736062b69791b"
+      "commit_hash": "3fee75f25a53659efab1434bf586636081af07c9"
     },
     {
       "id": 1,
@@ -32,12 +52,12 @@
   "tasks": [
     {
       "id": "TSK-001",
-      "title": "Define schemas",
-      "description": "Create base types and event model",
+      "title": "Create memory schema",
+      "description": "Define project, task, decision and event entities",
       "status": "completed",
-      "assigned_agent": "AgentB",
-      "created_at": "2026-06-18T19:48:36Z",
-      "updated_at": "2026-06-18T19:48:42Z"
+      "assigned_agent": "Gemini",
+      "created_at": "2026-06-18T19:57:04Z",
+      "updated_at": "2026-06-18T20:07:21Z"
     }
   ],
   "decisions": [
@@ -114,6 +134,62 @@
       "target_type": "session",
       "target_id": "2",
       "timestamp": "2026-06-18T19:48:45Z"
+    },
+    {
+      "event_id": "EVT-B6C0F775",
+      "agent_name": "System",
+      "action": "create",
+      "target_type": "project",
+      "target_id": "PRJ-242FD2B8",
+      "timestamp": "2026-06-18T19:54:43Z"
+    },
+    {
+      "event_id": "EVT-46E0B01D",
+      "agent_name": "Kartikay",
+      "action": "start",
+      "target_type": "session",
+      "target_id": "3",
+      "timestamp": "2026-06-18T19:54:54Z"
+    },
+    {
+      "event_id": "EVT-44BB5B25",
+      "agent_name": "Kartikay",
+      "action": "create",
+      "target_type": "task",
+      "target_id": "TSK-001",
+      "timestamp": "2026-06-18T19:57:04Z"
+    },
+    {
+      "event_id": "EVT-9E4B07F4",
+      "agent_name": "Kartikay",
+      "action": "end",
+      "target_type": "session",
+      "target_id": "3",
+      "timestamp": "2026-06-18T20:01:13Z"
+    },
+    {
+      "event_id": "EVT-575BC5C7",
+      "agent_name": "Gemini",
+      "action": "start",
+      "target_type": "session",
+      "target_id": "4",
+      "timestamp": "2026-06-18T20:01:25Z"
+    },
+    {
+      "event_id": "EVT-656E2E73",
+      "agent_name": "Gemini",
+      "action": "update",
+      "target_type": "task",
+      "target_id": "TSK-001",
+      "timestamp": "2026-06-18T20:07:21Z"
+    },
+    {
+      "event_id": "EVT-76076F8B",
+      "agent_name": "Gemini",
+      "action": "end",
+      "target_type": "session",
+      "target_id": "4",
+      "timestamp": "2026-06-18T20:07:26Z"
     }
   ]
 }

@@ -17,6 +17,26 @@
     "end_time": "2026-06-18T19:48:45Z",
     "summary": "Verified schemas task and logged the architectural decision",
     "status": "success",
-    "commit_hash": "588ef190997899ff028bc2de778736062b69791b"
+    "commit_hash": "3fee75f25a53659efab1434bf586636081af07c9"
+  },
+  {
+    "id": 3,
+    "agent_name": "Kartikay",
+    "goal": "Create first task",
+    "start_time": "2026-06-18T19:54:54Z",
+    "end_time": "2026-06-18T20:01:13Z",
+    "summary": "Created initial task and verified storage",
+    "status": "success",
+    "commit_hash": null
+  },
+  {
+    "id": 4,
+    "agent_name": "Gemini",
+    "goal": "Continue project",
+    "start_time": "2026-06-18T20:01:25Z",
+    "end_time": "2026-06-18T20:07:26Z",
+    "summary": "Completed task TSK-001 by verifying that the memory schemas (Project, Session, Task, Decision, Event) are correctly defined in core/models.py, storage is implemented in core/storage.py, and unit tests pass.",
+    "status": "success",
+    "commit_hash": null
   }
 ]

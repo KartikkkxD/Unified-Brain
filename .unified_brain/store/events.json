@@ -62,5 +62,61 @@
     "target_type": "session",
     "target_id": "2",
     "timestamp": "2026-06-18T19:48:45Z"
+  },
+  {
+    "event_id": "EVT-B6C0F775",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "project",
+    "target_id": "PRJ-242FD2B8",
+    "timestamp": "2026-06-18T19:54:43Z"
+  },
+  {
+    "event_id": "EVT-46E0B01D",
+    "agent_name": "Kartikay",
+    "action": "start",
+    "target_type": "session",
+    "target_id": "3",
+    "timestamp": "2026-06-18T19:54:54Z"
+  },
+  {
+    "event_id": "EVT-44BB5B25",
+    "agent_name": "Kartikay",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "TSK-001",
+    "timestamp": "2026-06-18T19:57:04Z"
+  },
+  {
+    "event_id": "EVT-9E4B07F4",
+    "agent_name": "Kartikay",
+    "action": "end",
+    "target_type": "session",
+    "target_id": "3",
+    "timestamp": "2026-06-18T20:01:13Z"
+  },
+  {
+    "event_id": "EVT-575BC5C7",
+    "agent_name": "Gemini",
+    "action": "start",
+    "target_type": "session",
+    "target_id": "4",
+    "timestamp": "2026-06-18T20:01:25Z"
+  },
+  {
+    "event_id": "EVT-656E2E73",
+    "agent_name": "Gemini",
+    "action": "update",
+    "target_type": "task",
+    "target_id": "TSK-001",
+    "timestamp": "2026-06-18T20:07:21Z"
+  },
+  {
+    "event_id": "EVT-76076F8B",
+    "agent_name": "Gemini",
+    "action": "end",
+    "target_type": "session",
+    "target_id": "4",
+    "timestamp": "2026-06-18T20:07:26Z"
   }
 ]
