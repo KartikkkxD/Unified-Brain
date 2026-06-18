@@ -58,7 +58,7 @@ def cmd_end(args):
     brain = get_brain(workspace)
     
     # Check if active session exists
-    active = brain.storage.get_active_session()
+    active = brain.storage.get_active_session(brain.get_active_project())
     if not active:
         print("Error: No active session is running.")
         sys.exit(1)
@@ -123,10 +123,10 @@ def cmd_task(args):
     brain = get_brain(workspace)
     
     if args.task_action == "add":
-        task = brain.create_task(title=args.title, description=args.desc, task_id=args.id)
+        task = brain.create_task(title=args.title, description=args.desc, task_id=args.id, relevant_files=args.files)
         print(f"Task created: [{task.id}] {task.title}")
     elif args.task_action == "update":
-        task = brain.update_task(task_id=args.id, status=args.status, assigned_agent=args.agent)
+        task = brain.update_task(task_id=args.id, status=args.status, assigned_agent=args.agent, relevant_files=args.files)
         print(f"Task [{task.id}] updated successfully.")
         print(f"Status: {task.status} | Assignee: {task.assigned_agent}")
     elif args.task_action == "list":
@@ -155,8 +155,9 @@ def cmd_decision(args):
 
 def cmd_status(args):
     workspace = os.getcwd()
-    # Instantiating Brain automatically syncs SQLite from JSON files if missing
     brain = get_brain(workspace)
+    from core.compiler import compile_status
+    compile_status(brain.storage)
     
     status_md_path = os.path.join(workspace, ".unified_brain", "status.md")
     if os.path.exists(status_md_path):
@@ -196,6 +197,16 @@ def cmd_boot(args):
     briefing = brain.generate_boot_context()
     print(briefing)
 
+def cmd_task_context(args):
+    workspace = os.getcwd()
+    brain = get_brain(workspace)
+    try:
+        context = brain.generate_task_context(args.task_id)
+        print(context)
+    except Exception as e:
+        print(f"Error: {e}")
+        sys.exit(1)
+
 def main():
     parser = argparse.ArgumentParser(description="Unified Brain Shared Memory System CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -233,11 +244,13 @@ def main():
     t_add.add_argument("--title", required=True, help="Task title")
     t_add.add_argument("--desc", required=True, help="Task description")
     t_add.add_argument("--id", help="Optional specific task ID")
+    t_add.add_argument("--files", help="Relevant files for the task (comma-separated)")
     
     t_update = task_sub.add_parser("update", help="Update existing task status")
     t_update.add_argument("--id", required=True, help="Task ID")
     t_update.add_argument("--status", choices=["todo", "in_progress", "completed", "blocked"], help="New status")
     t_update.add_argument("--agent", help="Assigned agent")
+    t_update.add_argument("--files", help="Relevant files for the task (comma-separated)")
     
     t_list = task_sub.add_parser("list", help="List all tasks")
 
@@ -271,6 +284,11 @@ def main():
     # boot
     p_boot = subparsers.add_parser("boot", help="Generate agent startup briefing")
     p_boot.set_defaults(func=cmd_boot)
+
+    # task-context
+    p_task_context = subparsers.add_parser("task-context", help="Show context briefing for a specific task")
+    p_task_context.add_argument("task_id", help="ID of the task to get context for")
+    p_task_context.set_defaults(func=cmd_task_context)
 
     args = parser.parse_args()
     

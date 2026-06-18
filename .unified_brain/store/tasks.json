@@ -7,5 +7,36 @@
     "assigned_agent": "Gemini",
     "created_at": "2026-06-18T19:57:04Z",
     "updated_at": "2026-06-18T20:07:21Z"
+  },
+  {
+    "id": "TSK-002",
+    "title": "Implement project isolation",
+    "description": "Ensure sessions, tasks and decisions are isolated per project",
+    "status": "in_progress",
+    "assigned_agent": "Kartikay",
+    "created_at": "2026-06-18T20:43:31Z",
+    "updated_at": "2026-06-18T20:44:54Z"
+  },
+  {
+    "id": "TSK-WEB-01",
+    "title": "Design landing page",
+    "description": "Create mocks and layouts",
+    "status": "in_progress",
+    "assigned_agent": null,
+    "created_at": "2026-06-18T21:08:20Z",
+    "updated_at": "2026-06-18T21:08:42Z",
+    "project_id": "PRJ-6A37E466",
+    "relevant_files": "index.html,styles.css"
+  },
+  {
+    "id": "TSK-MIRAI-01",
+    "title": "Block tracking cookies",
+    "description": "Implement third party cookie blocking",
+    "status": "todo",
+    "assigned_agent": null,
+    "created_at": "2026-06-18T21:08:27Z",
+    "updated_at": "2026-06-18T21:08:27Z",
+    "project_id": "PRJ-91813218",
+    "relevant_files": "src/privacy.py,src/cookie.py"
   }
 ]

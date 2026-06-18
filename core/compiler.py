@@ -5,14 +5,24 @@ from typing import Dict, Any
 from core.storage import Storage
 
 def compile_status(storage: Storage):
-    project = storage.get_project()
+    # Fetch active project ID first
+    active_project_path = os.path.join(storage.workspace_path, "ACTIVE_PROJECT")
+    active_project_id = None
+    if os.path.exists(active_project_path):
+        with open(active_project_path, "r", encoding="utf-8") as f:
+            active_project_id = f.read().strip()
+            
+    if not active_project_id:
+        return
+        
+    project = storage.get_project(active_project_id)
     if not project:
         return
         
-    sessions = storage.list_sessions()
-    tasks = storage.list_tasks()
-    decisions = storage.list_decisions()
-    events = storage.list_events()
+    sessions = storage.list_sessions(active_project_id)
+    tasks = storage.list_tasks(active_project_id)
+    decisions = storage.list_decisions(active_project_id)
+    events = storage.list_events(active_project_id)
 
     # Find current session
     current_session = None

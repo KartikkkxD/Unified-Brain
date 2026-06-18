@@ -126,5 +126,201 @@
     "target_type": "project",
     "target_id": "PRJ-A98BD814",
     "timestamp": "2026-06-18T20:20:29Z"
+  },
+  {
+    "event_id": "EVT-0EC7D745",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "TSK-002",
+    "timestamp": "2026-06-18T20:43:31Z"
+  },
+  {
+    "event_id": "EVT-723BC7D7",
+    "agent_name": "System",
+    "action": "update",
+    "target_type": "task",
+    "target_id": "TSK-002",
+    "timestamp": "2026-06-18T20:44:54Z"
+  },
+  {
+    "event_id": "EVT-53785423",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "project",
+    "target_id": "PRJ-6A37E466",
+    "timestamp": "2026-06-18T21:08:17Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-50F845B4",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-6A37E466",
+    "timestamp": "2026-06-18T21:08:17Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-75AF93E1",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "TSK-WEB-01",
+    "timestamp": "2026-06-18T21:08:20Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-2E95114F",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "project",
+    "target_id": "PRJ-91813218",
+    "timestamp": "2026-06-18T21:08:24Z",
+    "project_id": "PRJ-91813218"
+  },
+  {
+    "event_id": "EVT-818A5EFE",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-91813218",
+    "timestamp": "2026-06-18T21:08:24Z",
+    "project_id": "PRJ-91813218"
+  },
+  {
+    "event_id": "EVT-B3F17220",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "TSK-MIRAI-01",
+    "timestamp": "2026-06-18T21:08:27Z",
+    "project_id": "PRJ-91813218"
+  },
+  {
+    "event_id": "EVT-F7B25CAF",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-6A37E466",
+    "timestamp": "2026-06-18T21:08:32Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-1E84F1D4",
+    "agent_name": "System",
+    "action": "update",
+    "target_type": "task",
+    "target_id": "TSK-WEB-01",
+    "timestamp": "2026-06-18T21:08:42Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-2DDC5F52",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-91813218",
+    "timestamp": "2026-06-18T22:05:53Z",
+    "project_id": "PRJ-91813218"
+  },
+  {
+    "event_id": "EVT-56ACEA0D",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-242FD2B8",
+    "timestamp": "2026-06-18T22:05:55Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-95CDFB0A",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-6A37E466",
+    "timestamp": "2026-06-18T22:06:12Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-D14F2E51",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-242FD2B8",
+    "timestamp": "2026-06-18T22:06:18Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-05F4D372",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-6A37E466",
+    "timestamp": "2026-06-18T22:06:19Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-6C1136EB",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-91813218",
+    "timestamp": "2026-06-18T22:06:20Z",
+    "project_id": "PRJ-91813218"
+  },
+  {
+    "event_id": "EVT-A2D22857",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-242FD2B8",
+    "timestamp": "2026-06-18T22:06:28Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-9C12728C",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-91813218",
+    "timestamp": "2026-06-18T22:07:08Z",
+    "project_id": "PRJ-91813218"
+  },
+  {
+    "event_id": "EVT-83353B39",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-6A37E466",
+    "timestamp": "2026-06-18T22:07:09Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-1C5C531D",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-242FD2B8",
+    "timestamp": "2026-06-18T22:07:10Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-7DC00D85",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-6A37E466",
+    "timestamp": "2026-06-18T22:11:46Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-0951F121",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-NONEXISTENT",
+    "timestamp": "2026-06-18T22:11:58Z",
+    "project_id": "PRJ-NONEXISTENT"
   }
 ]

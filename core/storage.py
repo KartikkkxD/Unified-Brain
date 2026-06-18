@@ -25,6 +25,19 @@ class Storage:
         return conn
 
     def _init_db(self):
+        # Delete legacy DB if it doesn't have project_id in sessions table
+        if os.path.exists(self.db_path):
+            try:
+                conn = sqlite3.connect(self.db_path)
+                cursor = conn.cursor()
+                cursor.execute("PRAGMA table_info(sessions);")
+                columns = [row[1] for row in cursor.fetchall()]
+                conn.close()
+                if columns and "project_id" not in columns:
+                    os.remove(self.db_path)
+            except Exception:
+                pass
+
         # Create SQLite database schema
         conn = self._get_connection()
         cursor = conn.cursor()
@@ -51,7 +64,8 @@ class Storage:
             goal TEXT NOT NULL,
             summary TEXT,
             status TEXT CHECK(status IN ('running', 'success', 'failed', 'incomplete')) DEFAULT 'running',
-            commit_hash TEXT
+            commit_hash TEXT,
+            project_id TEXT
         );
         """)
         
@@ -63,7 +77,9 @@ class Storage:
             status TEXT CHECK(status IN ('todo', 'in_progress', 'completed', 'blocked')) DEFAULT 'todo',
             assigned_agent TEXT,
             created_at TEXT,
-            updated_at TEXT
+            updated_at TEXT,
+            project_id TEXT,
+            relevant_files TEXT
         );
         """)
         
@@ -74,7 +90,8 @@ class Storage:
             context TEXT NOT NULL,
             decision TEXT NOT NULL,
             consequences TEXT,
-            created_at TEXT
+            created_at TEXT,
+            project_id TEXT
         );
         """)
         
@@ -85,7 +102,8 @@ class Storage:
             agent_name TEXT NOT NULL,
             action TEXT NOT NULL,
             target_type TEXT NOT NULL,
-            target_id TEXT NOT NULL
+            target_id TEXT NOT NULL,
+            project_id TEXT
         );
         """)
         
@@ -98,8 +116,23 @@ class Storage:
 
     def _sync_db_from_json(self):
         """Rebuilds the local SQLite db cache from the git-tracked JSON files."""
-        # Read JSON files
-        project_data = self._read_json("project.json")
+        # Migrate project.json to projects.json if needed
+        projects_data = self._read_json("projects.json")
+        if projects_data is None:
+            legacy_project = self._read_json("project.json")
+            if legacy_project:
+                if isinstance(legacy_project, dict):
+                    projects_data = [legacy_project]
+                elif isinstance(legacy_project, list):
+                    projects_data = legacy_project
+                self._write_json("projects.json", projects_data)
+                try:
+                    os.remove(os.path.join(self.store_dir, "project.json"))
+                except Exception:
+                    pass
+            else:
+                projects_data = []
+
         sessions_data = self._read_json("sessions.json", default=[])
         tasks_data = self._read_json("tasks.json", default=[])
         decisions_data = self._read_json("decisions.json", default=[])
@@ -115,25 +148,25 @@ class Storage:
         cursor.execute("DELETE FROM decisions;")
         cursor.execute("DELETE FROM events;")
 
-        if project_data:
+        for proj in projects_data:
             cursor.execute("""
             INSERT INTO project (project_id, name, description, goal, current_phase, status, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?);
             """, (
-                project_data.get("project_id"),
-                project_data.get("name"),
-                project_data.get("description"),
-                project_data.get("goal"),
-                project_data.get("current_phase"),
-                project_data.get("status"),
-                project_data.get("created_at"),
-                project_data.get("updated_at")
+                proj.get("project_id"),
+                proj.get("name"),
+                proj.get("description"),
+                proj.get("goal"),
+                proj.get("current_phase", "MVP"),
+                proj.get("status", "active"),
+                proj.get("created_at"),
+                proj.get("updated_at")
             ))
 
         for session in sessions_data:
             cursor.execute("""
-            INSERT INTO sessions (id, agent_name, start_time, end_time, goal, summary, status, commit_hash)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO sessions (id, agent_name, start_time, end_time, goal, summary, status, commit_hash, project_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
             """, (
                 session.get("id"),
                 session.get("agent_name"),
@@ -142,13 +175,14 @@ class Storage:
                 session.get("goal"),
                 session.get("summary"),
                 session.get("status"),
-                session.get("commit_hash")
+                session.get("commit_hash"),
+                session.get("project_id")
             ))
 
         for task in tasks_data:
             cursor.execute("""
-            INSERT INTO tasks (id, title, description, status, assigned_agent, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO tasks (id, title, description, status, assigned_agent, created_at, updated_at, project_id, relevant_files)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
             """, (
                 task.get("id"),
                 task.get("title"),
@@ -156,33 +190,37 @@ class Storage:
                 task.get("status"),
                 task.get("assigned_agent"),
                 task.get("created_at"),
-                task.get("updated_at")
+                task.get("updated_at"),
+                task.get("project_id"),
+                task.get("relevant_files")
             ))
 
         for dec in decisions_data:
             cursor.execute("""
-            INSERT INTO decisions (id, title, context, decision, consequences, created_at)
-            VALUES (?, ?, ?, ?, ?, ?);
+            INSERT INTO decisions (id, title, context, decision, consequences, created_at, project_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?);
             """, (
                 dec.get("id"),
                 dec.get("title"),
                 dec.get("context"),
                 dec.get("decision"),
                 dec.get("consequences"),
-                dec.get("created_at")
+                dec.get("created_at"),
+                dec.get("project_id")
             ))
 
         for evt in events_data:
             cursor.execute("""
-            INSERT INTO events (event_id, timestamp, agent_name, action, target_type, target_id)
-            VALUES (?, ?, ?, ?, ?, ?);
+            INSERT INTO events (event_id, timestamp, agent_name, action, target_type, target_id, project_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?);
             """, (
                 evt.get("event_id"),
                 evt.get("timestamp"),
                 evt.get("agent_name"),
                 evt.get("action"),
                 evt.get("target_type"),
-                evt.get("target_id")
+                evt.get("target_id"),
+                evt.get("project_id")
             ))
 
         conn.commit()
@@ -207,7 +245,29 @@ class Storage:
     # --- Project Persistence ---
     def save_project(self, project: Project):
         # 1. Write JSON
-        self._write_json("project.json", project.to_dict())
+        projects = self._read_json("projects.json")
+        if projects is None:
+            projects = []
+        
+        updated_projects = []
+        found = False
+        for p in projects:
+            if p.get("project_id") == project.project_id:
+                updated_projects.append(project.to_dict())
+                found = True
+            else:
+                updated_projects.append(p)
+        if not found:
+            updated_projects.append(project.to_dict())
+        self._write_json("projects.json", updated_projects)
+        
+        # Cleanup legacy project.json if exists
+        legacy_project_path = os.path.join(self.store_dir, "project.json")
+        if os.path.exists(legacy_project_path):
+            try:
+                os.remove(legacy_project_path)
+            except Exception:
+                pass
         
         # 2. Write SQLite
         conn = self._get_connection()
@@ -228,10 +288,13 @@ class Storage:
         conn.commit()
         conn.close()
 
-    def get_project(self) -> Optional[Project]:
+    def get_project(self, project_id: Optional[str] = None) -> Optional[Project]:
         conn = self._get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM project LIMIT 1;")
+        if project_id:
+            cursor.execute("SELECT * FROM project WHERE project_id = ?;", (project_id,))
+        else:
+            cursor.execute("SELECT * FROM project LIMIT 1;")
         row = cursor.fetchone()
         conn.close()
         if row:
@@ -246,6 +309,26 @@ class Storage:
                 updated_at=row["updated_at"]
             )
         return None
+
+    def list_projects(self) -> List[Project]:
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM project ORDER BY created_at ASC;")
+        rows = cursor.fetchall()
+        conn.close()
+        return [
+            Project(
+                project_id=row["project_id"],
+                name=row["name"],
+                description=row["description"],
+                goal=row["goal"],
+                current_phase=row["current_phase"],
+                status=row["status"],
+                created_at=row["created_at"],
+                updated_at=row["updated_at"]
+            )
+            for row in rows
+        ]
 
     # --- Session Persistence ---
     def save_session(self, session: Session) -> Session:
@@ -266,8 +349,8 @@ class Storage:
             
             # Add to SQLite
             cursor.execute("""
-            INSERT INTO sessions (id, agent_name, start_time, end_time, goal, summary, status, commit_hash)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO sessions (id, agent_name, start_time, end_time, goal, summary, status, commit_hash, project_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
             """, (
                 session.id,
                 session.agent_name,
@@ -276,7 +359,8 @@ class Storage:
                 session.goal,
                 session.summary,
                 session.status,
-                session.commit_hash
+                session.commit_hash,
+                session.project_id
             ))
         else:
             # Update existing
@@ -293,8 +377,8 @@ class Storage:
             self._write_json("sessions.json", updated_sessions)
             
             cursor.execute("""
-            INSERT OR REPLACE INTO sessions (id, agent_name, start_time, end_time, goal, summary, status, commit_hash)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT OR REPLACE INTO sessions (id, agent_name, start_time, end_time, goal, summary, status, commit_hash, project_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
             """, (
                 session.id,
                 session.agent_name,
@@ -303,7 +387,8 @@ class Storage:
                 session.goal,
                 session.summary,
                 session.status,
-                session.commit_hash
+                session.commit_hash,
+                session.project_id
             ))
             
         conn.commit()
@@ -325,14 +410,18 @@ class Storage:
                 goal=row["goal"],
                 summary=row["summary"],
                 status=row["status"],
-                commit_hash=row["commit_hash"]
+                commit_hash=row["commit_hash"],
+                project_id=row["project_id"]
             )
         return None
 
-    def get_active_session(self) -> Optional[Session]:
+    def get_active_session(self, project_id: Optional[str] = None) -> Optional[Session]:
         conn = self._get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM sessions WHERE status = 'running' ORDER BY id DESC LIMIT 1;")
+        if project_id:
+            cursor.execute("SELECT * FROM sessions WHERE status = 'running' AND project_id = ? ORDER BY id DESC LIMIT 1;", (project_id,))
+        else:
+            cursor.execute("SELECT * FROM sessions WHERE status = 'running' ORDER BY id DESC LIMIT 1;")
         row = cursor.fetchone()
         conn.close()
         if row:
@@ -344,14 +433,18 @@ class Storage:
                 goal=row["goal"],
                 summary=row["summary"],
                 status=row["status"],
-                commit_hash=row["commit_hash"]
+                commit_hash=row["commit_hash"],
+                project_id=row["project_id"]
             )
         return None
 
-    def list_sessions(self) -> List[Session]:
+    def list_sessions(self, project_id: Optional[str] = None) -> List[Session]:
         conn = self._get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM sessions ORDER BY id ASC;")
+        if project_id:
+            cursor.execute("SELECT * FROM sessions WHERE project_id = ? ORDER BY id ASC;", (project_id,))
+        else:
+            cursor.execute("SELECT * FROM sessions ORDER BY id ASC;")
         rows = cursor.fetchall()
         conn.close()
         return [
@@ -363,7 +456,8 @@ class Storage:
                 goal=row["goal"],
                 summary=row["summary"],
                 status=row["status"],
-                commit_hash=row["commit_hash"]
+                commit_hash=row["commit_hash"],
+                project_id=row["project_id"]
             )
             for row in rows
         ]
@@ -388,8 +482,8 @@ class Storage:
         conn = self._get_connection()
         cursor = conn.cursor()
         cursor.execute("""
-        INSERT OR REPLACE INTO tasks (id, title, description, status, assigned_agent, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?);
+        INSERT OR REPLACE INTO tasks (id, title, description, status, assigned_agent, created_at, updated_at, project_id, relevant_files)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
         """, (
             task.id,
             task.title,
@@ -397,7 +491,9 @@ class Storage:
             task.status,
             task.assigned_agent,
             task.created_at,
-            task.updated_at
+            task.updated_at,
+            task.project_id,
+            task.relevant_files
         ))
         conn.commit()
         conn.close()
@@ -416,14 +512,19 @@ class Storage:
                 status=row["status"],
                 assigned_agent=row["assigned_agent"],
                 created_at=row["created_at"],
-                updated_at=row["updated_at"]
+                updated_at=row["updated_at"],
+                project_id=row["project_id"],
+                relevant_files=row["relevant_files"]
             )
         return None
 
-    def list_tasks(self) -> List[Task]:
+    def list_tasks(self, project_id: Optional[str] = None) -> List[Task]:
         conn = self._get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM tasks ORDER BY created_at ASC;")
+        if project_id:
+            cursor.execute("SELECT * FROM tasks WHERE project_id = ? ORDER BY created_at ASC;", (project_id,))
+        else:
+            cursor.execute("SELECT * FROM tasks ORDER BY created_at ASC;")
         rows = cursor.fetchall()
         conn.close()
         return [
@@ -434,7 +535,9 @@ class Storage:
                 status=row["status"],
                 assigned_agent=row["assigned_agent"],
                 created_at=row["created_at"],
-                updated_at=row["updated_at"]
+                updated_at=row["updated_at"],
+                project_id=row["project_id"],
+                relevant_files=row["relevant_files"]
             )
             for row in rows
         ]
@@ -459,15 +562,16 @@ class Storage:
         conn = self._get_connection()
         cursor = conn.cursor()
         cursor.execute("""
-        INSERT OR REPLACE INTO decisions (id, title, context, decision, consequences, created_at)
-        VALUES (?, ?, ?, ?, ?, ?);
+        INSERT OR REPLACE INTO decisions (id, title, context, decision, consequences, created_at, project_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?);
         """, (
             decision.id,
             decision.title,
             decision.context,
             decision.decision,
             decision.consequences,
-            decision.created_at
+            decision.created_at,
+            decision.project_id
         ))
         conn.commit()
         conn.close()
@@ -485,14 +589,18 @@ class Storage:
                 context=row["context"],
                 decision=row["decision"],
                 consequences=row["consequences"],
-                created_at=row["created_at"]
+                created_at=row["created_at"],
+                project_id=row["project_id"]
             )
         return None
 
-    def list_decisions(self) -> List[Decision]:
+    def list_decisions(self, project_id: Optional[str] = None) -> List[Decision]:
         conn = self._get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM decisions ORDER BY created_at ASC;")
+        if project_id:
+            cursor.execute("SELECT * FROM decisions WHERE project_id = ? ORDER BY created_at ASC;", (project_id,))
+        else:
+            cursor.execute("SELECT * FROM decisions ORDER BY created_at ASC;")
         rows = cursor.fetchall()
         conn.close()
         return [
@@ -502,7 +610,8 @@ class Storage:
                 context=row["context"],
                 decision=row["decision"],
                 consequences=row["consequences"],
-                created_at=row["created_at"]
+                created_at=row["created_at"],
+                project_id=row["project_id"]
             )
             for row in rows
         ]
@@ -518,23 +627,27 @@ class Storage:
         conn = self._get_connection()
         cursor = conn.cursor()
         cursor.execute("""
-        INSERT INTO events (event_id, timestamp, agent_name, action, target_type, target_id)
-        VALUES (?, ?, ?, ?, ?, ?);
+        INSERT INTO events (event_id, timestamp, agent_name, action, target_type, target_id, project_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?);
         """, (
             event.event_id,
             event.timestamp,
             event.agent_name,
             event.action,
             event.target_type,
-            event.target_id
+            event.target_id,
+            event.project_id
         ))
         conn.commit()
         conn.close()
 
-    def list_events(self) -> List[Event]:
+    def list_events(self, project_id: Optional[str] = None) -> List[Event]:
         conn = self._get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM events ORDER BY timestamp ASC;")
+        if project_id:
+            cursor.execute("SELECT * FROM events WHERE project_id = ? ORDER BY timestamp ASC;", (project_id,))
+        else:
+            cursor.execute("SELECT * FROM events ORDER BY timestamp ASC;")
         rows = cursor.fetchall()
         conn.close()
         return [
@@ -544,7 +657,8 @@ class Storage:
                 agent_name=row["agent_name"],
                 action=row["action"],
                 target_type=row["target_type"],
-                target_id=row["target_id"]
+                target_id=row["target_id"],
+                project_id=row["project_id"]
             )
             for row in rows
         ]

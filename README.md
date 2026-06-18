@@ -121,6 +121,40 @@ When recommending the next action, `boot` prioritizes tasks in the following ord
 
 ---
 
+## Local Web UI
+
+The first UI is a local React control panel built with Vite, TypeScript, and Tailwind CSS.
+
+### Run the UI
+
+```bash
+npm install
+npm run dev
+```
+
+Open:
+
+```text
+http://127.0.0.1:5173/
+```
+
+### Build the UI
+
+```bash
+npm run build
+npm run preview
+```
+
+### UI Architecture
+
+- The browser app lives in `src/`.
+- The local API bridge lives in `ui/brain_adapter.py`.
+- Vite middleware in `vite.config.ts` exposes `/api/*` during `dev` and `preview`.
+- The adapter imports `core.api.Brain` directly and delegates project switching, task creation, task status updates, boot context generation, and task context generation to the existing Brain API.
+- React stores only view state such as selected task, loading states, and current viewer output. JSON files, SQLite cache, event logging, and status compilation remain backend-owned.
+
+---
+
 ## Running Automated Tests
 
 Run the unit tests locally with:

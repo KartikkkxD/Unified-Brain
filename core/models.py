@@ -34,6 +34,7 @@ class Session:
     summary: Optional[str] = None
     status: str = "running"  # running, success, failed, incomplete
     commit_hash: Optional[str] = None
+    project_id: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -51,6 +52,8 @@ class Task:
     assigned_agent: Optional[str] = None
     created_at: str = field(default_factory=get_current_timestamp)
     updated_at: str = field(default_factory=get_current_timestamp)
+    project_id: Optional[str] = None
+    relevant_files: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -67,6 +70,7 @@ class Decision:
     decision: str
     consequences: Optional[str] = None
     created_at: str = field(default_factory=get_current_timestamp)
+    project_id: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -83,6 +87,7 @@ class Event:
     target_type: str  # project, session, task, decision
     target_id: str
     timestamp: str = field(default_factory=get_current_timestamp)
+    project_id: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

@@ -11,19 +11,21 @@ class Brain:
 
     def _get_current_agent(self) -> str:
         # Find the active running session to assign credit for events
-        active = self.storage.get_active_session()
+        active = self.storage.get_active_session(self.get_active_project())
         return active.agent_name if active else "System"
 
-    def _log_event(self, action: str, target_type: str, target_id: str, agent_name: Optional[str] = None):
+    def _log_event(self, action: str, target_type: str, target_id: str, agent_name: Optional[str] = None, project_id: Optional[str] = None):
         event_id = f"EVT-{uuid.uuid4().hex[:8].upper()}"
         actor = agent_name if agent_name else self._get_current_agent()
+        proj_id = project_id if project_id else self.get_active_project()
         event = Event(
             event_id=event_id,
             agent_name=actor,
             action=action,
             target_type=target_type,
             target_id=target_id,
-            timestamp=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+            timestamp=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            project_id=proj_id
         )
         self.storage.save_event(event)
 
@@ -40,41 +42,46 @@ class Brain:
             updated_at=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         )
         self.storage.save_project(project)
-        self._log_event("create", "project", project_id, agent_name="System")
         
-        # Also auto-activate the project ID upon initialization
+        self._log_event("create", "project", project_id, agent_name="System", project_id=project_id)
         self.set_active_project(project_id)
         
         compile_status(self.storage)
         return project
 
     def get_project(self) -> Optional[Project]:
-        return self.storage.get_project()
+        return self.storage.get_project(self.get_active_project())
+
+    def get_projects(self) -> List[Project]:
+        return self.storage.list_projects()
 
     def start_session(self, agent_name: str, goal: str) -> Session:
+        project_id = self.get_active_project()
         # Clean up any previously orphaned "running" sessions by marking them as "incomplete"
-        active = self.storage.get_active_session()
+        active = self.storage.get_active_session(project_id)
         if active:
             active.status = "incomplete"
             active.summary = "Automatically terminated due to new session start."
             active.end_time = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
             self.storage.save_session(active)
-            self._log_event("end_incomplete", "session", str(active.id), agent_name="System")
+            self._log_event("end_incomplete", "session", str(active.id), agent_name="System", project_id=project_id)
 
         session = Session(
             id=None,
             agent_name=agent_name,
             goal=goal,
             status="running",
-            start_time=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+            start_time=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            project_id=project_id
         )
         saved_session = self.storage.save_session(session)
-        self._log_event("start", "session", str(saved_session.id), agent_name=agent_name)
+        self._log_event("start", "session", str(saved_session.id), agent_name=agent_name, project_id=project_id)
         compile_status(self.storage)
         return saved_session
 
     def end_session(self, status: str, summary: str, commit_hash: Optional[str] = None) -> Session:
-        active = self.storage.get_active_session()
+        project_id = self.get_active_project()
+        active = self.storage.get_active_session(project_id)
         if not active:
             raise ValueError("No active session is currently running.")
         
@@ -87,28 +94,31 @@ class Brain:
         active.commit_hash = commit_hash
         saved_session = self.storage.save_session(active)
         
-        self._log_event("end", "session", str(saved_session.id), agent_name=saved_session.agent_name)
+        self._log_event("end", "session", str(saved_session.id), agent_name=saved_session.agent_name, project_id=project_id)
         compile_status(self.storage)
         return saved_session
 
-    def create_task(self, title: str, description: str, task_id: Optional[str] = None) -> Task:
+    def create_task(self, title: str, description: str, task_id: Optional[str] = None, relevant_files: Optional[str] = None) -> Task:
         if not task_id:
             task_id = f"TSK-{uuid.uuid4().hex[:6].upper()}"
         
+        project_id = self.get_active_project()
         task = Task(
             id=task_id,
             title=title,
             description=description,
             status="todo",
             created_at=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
-            updated_at=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+            updated_at=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            project_id=project_id,
+            relevant_files=relevant_files
         )
         self.storage.save_task(task)
-        self._log_event("create", "task", task_id)
+        self._log_event("create", "task", task_id, project_id=project_id)
         compile_status(self.storage)
         return task
 
-    def update_task(self, task_id: str, status: Optional[str] = None, assigned_agent: Optional[str] = None) -> Task:
+    def update_task(self, task_id: str, status: Optional[str] = None, assigned_agent: Optional[str] = None, relevant_files: Optional[str] = None) -> Task:
         task = self.storage.get_task(task_id)
         if not task:
             raise ValueError(f"Task with ID '{task_id}' not found.")
@@ -119,10 +129,12 @@ class Brain:
             task.status = status
         if assigned_agent is not None:
             task.assigned_agent = assigned_agent
+        if relevant_files is not None:
+            task.relevant_files = relevant_files
         
         task.updated_at = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         self.storage.save_task(task)
-        self._log_event("update", "task", task_id)
+        self._log_event("update", "task", task_id, project_id=task.project_id)
         compile_status(self.storage)
         return task
 
@@ -130,30 +142,32 @@ class Brain:
         if not decision_id:
             decision_id = f"DEC-{uuid.uuid4().hex[:6].upper()}"
         
+        project_id = self.get_active_project()
         adr = Decision(
             id=decision_id,
             title=title,
             context=context,
             decision=decision,
             consequences=consequences,
-            created_at=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+            created_at=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            project_id=project_id
         )
         self.storage.save_decision(adr)
-        self._log_event("create", "decision", decision_id)
+        self._log_event("create", "decision", decision_id, project_id=project_id)
         compile_status(self.storage)
         return adr
 
     def get_events(self) -> List[Event]:
-        return self.storage.list_events()
+        return self.storage.list_events(self.get_active_project())
         
     def get_tasks(self) -> List[Task]:
-        return self.storage.list_tasks()
+        return self.storage.list_tasks(self.get_active_project())
 
     def get_decisions(self) -> List[Decision]:
-        return self.storage.list_decisions()
+        return self.storage.list_decisions(self.get_active_project())
 
     def get_sessions(self) -> List[Session]:
-        return self.storage.list_sessions()
+        return self.storage.list_sessions(self.get_active_project())
 
     # --- v0.2 Extensions ---
     def get_active_project(self) -> Optional[str]:
@@ -170,7 +184,7 @@ class Brain:
         active_project_path = os.path.join(self.storage.workspace_path, "ACTIVE_PROJECT")
         with open(active_project_path, "w", encoding="utf-8") as f:
             f.write(project_id.strip() + "\n")
-        self._log_event("set_active", "project", project_id)
+        self._log_event("set_active", "project", project_id, project_id=project_id)
         compile_status(self.storage)
 
     def generate_boot_context(self) -> str:
@@ -186,7 +200,7 @@ class Brain:
                 "RECOMMENDED NEXT ACTION:\nRun 'python brain.py init' to initialize project memory."
             )
 
-        active_session = self.storage.get_active_session()
+        active_session = self.storage.get_active_session(project.project_id)
         active_session_str = active_session.agent_name if active_session else "None"
 
         tasks = self.get_tasks()
@@ -200,25 +214,20 @@ class Brain:
         recommended_action = ""
 
         if blocked_tasks:
-            # Sort by created_at ascending (oldest first) to prioritize oldest blockers
             blocked_tasks_sorted = sorted(blocked_tasks, key=lambda t: t.created_at)
             next_task = blocked_tasks_sorted[0]
             recommended_action = f"Resolve blocker on task {next_task.id}: {next_task.title}"
         elif inprogress_tasks:
-            # Pick oldest in progress
             inprogress_tasks_sorted = sorted(inprogress_tasks, key=lambda t: t.created_at)
             next_task = inprogress_tasks_sorted[0]
             recommended_action = f"Continue working on task {next_task.id}: {next_task.title}"
         elif todo_tasks:
-            # Pick oldest todo
             todo_tasks_sorted = sorted(todo_tasks, key=lambda t: t.created_at)
             next_task = todo_tasks_sorted[0]
             recommended_action = f"Start working on task {next_task.id}: {next_task.title}"
         elif completed_tasks:
-            # All tasks are completed
             recommended_action = "Project planning work: Define new tasks and milestones for the current phase."
         else:
-            # No tasks exist at all
             recommended_action = f"Define the first tasks for project '{project.name}' using 'python brain.py task add'."
 
         next_task_str = f"{next_task.id}: {next_task.title} ({next_task.status})" if next_task else "None"
@@ -248,7 +257,17 @@ class Brain:
             active_session_str,
             "",
             "NEXT PRIORITY TASK:",
-            next_task_str,
+            next_task_str
+        ]
+
+        if next_task and next_task.status == "in_progress":
+            briefing.extend([
+                "",
+                "TASK CONTEXT:",
+                f"python3 brain.py task-context {next_task.id}"
+            ])
+
+        briefing.extend([
             "",
             "RECENT DECISIONS:",
             decisions_str,
@@ -258,5 +277,66 @@ class Brain:
             "",
             "RECOMMENDED NEXT ACTION:",
             recommended_action
-        ]
+        ])
         return "\n".join(briefing)
+
+    def generate_task_context(self, task_id: str) -> str:
+        task = self.storage.get_task(task_id)
+        if not task:
+            raise ValueError(f"Task with ID '{task_id}' not found.")
+            
+        project = self.get_project()
+        project_str = f"{project.name} (Goal: {project.goal})" if project else "None"
+        
+        decisions = self.get_decisions()
+        if decisions:
+            decisions_str = "\n".join([f"- {d.id}: {d.title}" for d in decisions])
+        else:
+            decisions_str = "None"
+            
+        files_str = "None"
+        if task.relevant_files:
+            files_list = [f.strip() for f in task.relevant_files.split(",") if f.strip()]
+            if files_list:
+                files_str = "\n".join([f"- {f}" for f in files_list])
+                
+        if task.status == "todo":
+            rec_action = f"Start working on task {task.id}: {task.title}"
+        elif task.status == "in_progress":
+            rec_action = f"Continue working on task {task.id}: {task.title}"
+        elif task.status == "blocked":
+            rec_action = f"Resolve blocker on task {task.id}: {task.title}"
+        else:
+            rec_action = f"Task {task.id} is completed."
+            
+        assigned_str = task.assigned_agent if task.assigned_agent else "Unassigned"
+        
+        context_parts = [
+            "TASK:",
+            task.id,
+            "",
+            "TITLE:",
+            task.title,
+            "",
+            "DESCRIPTION:",
+            task.description,
+            "",
+            "STATUS:",
+            task.status,
+            "",
+            "ASSIGNED AGENT:",
+            assigned_str,
+            "",
+            "PROJECT:",
+            project_str,
+            "",
+            "RELATED DECISIONS:",
+            decisions_str,
+            "",
+            "RELEVANT FILES:",
+            files_str,
+            "",
+            "RECOMMENDED ACTION:",
+            rec_action
+        ]
+        return "\n".join(context_parts)

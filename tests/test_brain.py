@@ -32,6 +32,10 @@ class TestBrain(unittest.TestCase):
         self.assertIsNotNone(retrieved)
         self.assertEqual(retrieved.name, "Test Project")
 
+        projects = self.brain.get_projects()
+        self.assertEqual(len(projects), 1)
+        self.assertEqual(projects[0].project_id, proj.project_id)
+
         # Verify Event Logged
         events = self.brain.get_events()
         self.assertEqual(len(events), 2)  # project create + set_active project event
@@ -199,6 +203,113 @@ class TestBrain(unittest.TestCase):
         briefing = self.brain.generate_boot_context()
         self.assertIn("NEXT PRIORITY TASK:\nNone", briefing)
         self.assertIn("RECOMMENDED NEXT ACTION:\nProject planning work: Define new tasks and milestones for the current phase.", briefing)
+
+    def test_project_isolation_data_separation(self):
+        # Initialize Project A
+        proj_a = self.brain.init_project("Project A", "Description A", "Goal A", "PRJ-A")
+        
+        # Add data for Project A
+        session_a = self.brain.start_session("Agent A", "Goal A Session")
+        task_a = self.brain.create_task("Task A", "Desc A", "TSK-A")
+        dec_a = self.brain.add_decision("Dec A", "Context A", "Decision A", "Consequences A", "DEC-A")
+        self.brain.end_session("success", "Done A")
+        
+        # Initialize Project B
+        proj_b = self.brain.init_project("Project B", "Description B", "Goal B", "PRJ-B")
+        
+        # Add data for Project B
+        session_b = self.brain.start_session("Agent B", "Goal B Session")
+        task_b = self.brain.create_task("Task B", "Desc B", "TSK-B")
+        dec_b = self.brain.add_decision("Dec B", "Context B", "Decision B", "Consequences B", "DEC-B")
+        self.brain.end_session("success", "Done B")
+        
+        # Verify isolation when Project A is active
+        self.brain.set_active_project("PRJ-A")
+        self.assertEqual(self.brain.get_active_project(), "PRJ-A")
+        
+        tasks_a_list = self.brain.get_tasks()
+        self.assertEqual(len(tasks_a_list), 1)
+        self.assertEqual(tasks_a_list[0].id, "TSK-A")
+        
+        decs_a_list = self.brain.get_decisions()
+        self.assertEqual(len(decs_a_list), 1)
+        self.assertEqual(decs_a_list[0].id, "DEC-A")
+        
+        sessions_a_list = self.brain.get_sessions()
+        self.assertEqual(len(sessions_a_list), 1)
+        self.assertEqual(sessions_a_list[0].agent_name, "Agent A")
+        
+        events_a = self.brain.get_events()
+        for evt in events_a:
+            self.assertEqual(evt.project_id, "PRJ-A")
+
+        # Verify isolation when Project B is active
+        self.brain.set_active_project("PRJ-B")
+        self.assertEqual(self.brain.get_active_project(), "PRJ-B")
+        
+        tasks_b_list = self.brain.get_tasks()
+        self.assertEqual(len(tasks_b_list), 1)
+        self.assertEqual(tasks_b_list[0].id, "TSK-B")
+        
+        decs_b_list = self.brain.get_decisions()
+        self.assertEqual(len(decs_b_list), 1)
+        self.assertEqual(decs_b_list[0].id, "DEC-B")
+        
+        sessions_b_list = self.brain.get_sessions()
+        self.assertEqual(len(sessions_b_list), 1)
+        self.assertEqual(sessions_b_list[0].agent_name, "Agent B")
+        
+        events_b = self.brain.get_events()
+        for evt in events_b:
+            self.assertEqual(evt.project_id, "PRJ-B")
+
+    def test_task_scoped_context(self):
+        self.brain.init_project("Test Project", "Testing Context", "Achieve MVP", "PRJ-TEST")
+        # Add decision to verify it shows in RELATED DECISIONS
+        self.brain.add_decision("Use Python stdlib", "Background context", "Use standard libraries only", "No deps", "DEC-STDLIB")
+        
+        # Create task with files
+        task = self.brain.create_task(
+            title="Implement isolation",
+            description="Isolate all entities",
+            task_id="TSK-ISO",
+            relevant_files="core/storage.py,core/api.py"
+        )
+        
+        context = self.brain.generate_task_context("TSK-ISO")
+        
+        # Verify task details
+        self.assertIn("TASK:\nTSK-ISO", context)
+        self.assertIn("TITLE:\nImplement isolation", context)
+        self.assertIn("DESCRIPTION:\nIsolate all entities", context)
+        self.assertIn("STATUS:\ntodo", context)
+        
+        # Verify project info
+        self.assertIn("PROJECT:\nTest Project (Goal: Achieve MVP)", context)
+        
+        # Verify related decisions
+        self.assertIn("RELATED DECISIONS:\n- DEC-STDLIB: Use Python stdlib", context)
+        
+        # Verify relevant files
+        self.assertIn("RELEVANT FILES:\n- core/storage.py\n- core/api.py", context)
+        
+        # Verify recommended action
+        self.assertIn("RECOMMENDED ACTION:\nStart working on task TSK-ISO: Implement isolation", context)
+
+    def test_boot_integration_with_task_context(self):
+        self.brain.init_project("Boot Project", "Desc", "Goal", "PRJ-BOOT")
+        task = self.brain.create_task("Coding task", "Write code", "TSK-CODE")
+        
+        # Task is in todo status: boot context should NOT have task-context command
+        briefing = self.brain.generate_boot_context()
+        self.assertNotIn("TASK CONTEXT:", briefing)
+        self.assertNotIn("python3 brain.py task-context", briefing)
+        
+        # Mark task as in_progress
+        self.brain.update_task("TSK-CODE", status="in_progress")
+        briefing = self.brain.generate_boot_context()
+        self.assertIn("TASK CONTEXT:", briefing)
+        self.assertIn("python3 brain.py task-context TSK-CODE", briefing)
 
 if __name__ == "__main__":
     unittest.main()
