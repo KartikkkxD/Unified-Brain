@@ -10,6 +10,8 @@ A local-first shared memory system that enables multiple AI coding agents to col
 - **On-the-fly Reconstruction**: If the database file is deleted or absent (e.g. fresh git clone), the system dynamically rebuilds the SQLite database from the JSON store files upon startup.
 - **Brain API Layer**: Caller logic interacts strictly with the `Brain` API class. Storage is treated as an implementation detail.
 - **Event Log Timeline**: Every mutation logs an event record, establishing a full lineage of agent work.
+- **Active Project Discovery**: The `ACTIVE_PROJECT` file at the root stores the active project ID, allowing agents to discover the active workspace automatically.
+- **Agent Boot Protocol**: The `boot` command compiles an AI-optimized startup context briefing, resolving task priorities and architectural context.
 
 ---
 
@@ -17,6 +19,7 @@ A local-first shared memory system that enables multiple AI coding agents to col
 
 ```
 ~/UnifiedBrain/
+├── ACTIVE_PROJECT             # Contains currently active project ID/name
 ├── .unified_brain/            # Internal memory folder
 │   ├── store/                 # JSON file store (Git-tracked source of truth)
 │   │   ├── project.json
@@ -30,11 +33,11 @@ A local-first shared memory system that enables multiple AI coding agents to col
 ├── brain.py                   # Command-line interface & Git integration helper
 ├── core/                      # Core implementation packages
 │   ├── __init__.py
-│   ├── api.py                 # Brain API abstraction layer
+│   ├── api.py                 # Brain API abstraction layer (extended for boot)
 │   ├── storage.py             # SQLite + JSON sync storage engine
 │   ├── models.py              # Data models and schemas
 │   └── compiler.py            # Status Markdown and JSON compiler
-├── tests/                     # Unit test suite
+├── tests/                     # Unit test suite (extended for boot/discovery)
 │   └── test_brain.py
 └── README.md                  # Project documentation
 ```
@@ -47,15 +50,30 @@ A local-first shared memory system that enables multiple AI coding agents to col
 ```bash
 python3 brain.py init --name "My Project" --desc "Project details" --goal "Build MVP"
 ```
-*Effect*: Creates `.unified_brain/`, configures `.gitignore` to ignore `memory.db`, and creates the initial project entity.
+*Effect*: Creates `.unified_brain/`, configures `.gitignore`, creates project metadata, and auto-sets the active project inside `ACTIVE_PROJECT`.
 
-### 2. Start Agent Session
+### 2. Active Project Discovery (v0.2)
+```bash
+# Get active project ID
+python3 brain.py project active
+
+# Set active project ID manually
+python3 brain.py project set-active PRJ-XXXXXX
+```
+
+### 3. Agent Boot Protocol Briefing (v0.2)
+Generates an AI-optimized, high-density startup context briefing for subsequent agents:
+```bash
+python3 brain.py boot
+```
+
+### 4. Start Agent Session
 ```bash
 python3 brain.py start --agent "Claude" --goal "Implement Auth Router"
 ```
 *Effect*: Starts a session, creates an event log, and sets the active session context.
 
-### 3. Add & Manage Tasks
+### 5. Add & Manage Tasks
 ```bash
 # Add a task
 python3 brain.py task add --title "Create database models" --desc "Define sqlite tables" --id TSK-001
@@ -68,28 +86,38 @@ python3 brain.py task update --id TSK-001 --status in_progress --agent "Claude"
 python3 brain.py task update --id TSK-001 --status completed --agent "Claude"
 ```
 
-### 4. Record Architectural Decisions (ADRs)
+### 6. Record Architectural Decisions (ADRs)
 ```bash
 python3 brain.py decision --title "Use Python Stdlib Only" --context "Need zero dependencies" --decision "Use standard sqlite3 and json packages" --consequences "Saves dependency installations"
 ```
 
-### 5. Check Project Status
+### 7. Check Project Status
 Print a clean markdown status overview:
 ```bash
 python3 brain.py status
 ```
 
-### 6. End Agent Session
+### 8. End Agent Session
 ```bash
 python3 brain.py end --status success --summary "Finished database models and completed tasks"
 ```
 *Effect*: Marks session ended, compiles status, and outputs a suggested Git commit command.
 
-### 7. Commit Changes to Git
+### 9. Commit Changes to Git
 ```bash
 python3 brain.py commit -m "feat(Claude): Finished database models"
 ```
 *Effect*: Stages files, commits them, and links the resulting Git commit hash back to the completed session record.
+
+---
+
+## Task Prioritization Rules (Boot Protocol)
+When recommending the next action, `boot` prioritizes tasks in the following order:
+1. **Blocked Tasks**: Resolve blocker on task `{id}: {title}`.
+2. **In-Progress Tasks**: Continue working on task `{id}: {title}`.
+3. **Oldest Todo Task**: Start working on task `{id}: {title}` (sorted by created timestamp ascending).
+4. **Planning Fallback**: If all tasks are completed, recommends defining new tasks.
+5. **Empty State Fallback**: If no tasks exist, recommends creating the first tasks.
 
 ---
 

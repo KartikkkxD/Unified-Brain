@@ -118,5 +118,13 @@
     "target_type": "session",
     "target_id": "4",
     "timestamp": "2026-06-18T20:07:26Z"
+  },
+  {
+    "event_id": "EVT-86D08A4F",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-A98BD814",
+    "timestamp": "2026-06-18T20:20:29Z"
   }
 ]

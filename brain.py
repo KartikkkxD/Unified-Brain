@@ -177,6 +177,25 @@ def cmd_events(args):
     for e in events:
         print(f"{e.timestamp:<20} | {e.agent_name:<12} | {e.action:<15} | {e.target_type:<10} | {e.target_id:<10}")
 
+def cmd_project(args):
+    workspace = os.getcwd()
+    brain = get_brain(workspace)
+    if args.proj_action == "active":
+        active_proj = brain.get_active_project()
+        if active_proj:
+            print(active_proj)
+        else:
+            print("No active project set.")
+    elif args.proj_action == "set-active":
+        brain.set_active_project(args.project_id)
+        print(f"Active project set to '{args.project_id}'.")
+
+def cmd_boot(args):
+    workspace = os.getcwd()
+    brain = get_brain(workspace)
+    briefing = brain.generate_boot_context()
+    print(briefing)
+
 def main():
     parser = argparse.ArgumentParser(description="Unified Brain Shared Memory System CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -238,6 +257,20 @@ def main():
     # events
     p_events = subparsers.add_parser("events", help="Show all event logs")
     p_events.set_defaults(func=cmd_events)
+
+    # project
+    p_project = subparsers.add_parser("project", help="Manage active project configuration")
+    p_project.set_defaults(func=cmd_project)
+    proj_sub = p_project.add_subparsers(dest="proj_action", required=True)
+    
+    p_active = proj_sub.add_parser("active", help="Get currently active project ID")
+    
+    p_set_active = proj_sub.add_parser("set-active", help="Set currently active project ID")
+    p_set_active.add_argument("project_id", help="Project ID/name to set active")
+
+    # boot
+    p_boot = subparsers.add_parser("boot", help="Generate agent startup briefing")
+    p_boot.set_defaults(func=cmd_boot)
 
     args = parser.parse_args()
     

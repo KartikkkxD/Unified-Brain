@@ -34,7 +34,7 @@ class TestBrain(unittest.TestCase):
 
         # Verify Event Logged
         events = self.brain.get_events()
-        self.assertEqual(len(events), 1)
+        self.assertEqual(len(events), 2)  # project create + set_active project event
         self.assertEqual(events[0].action, "create")
         self.assertEqual(events[0].target_type, "project")
 
@@ -60,8 +60,8 @@ class TestBrain(unittest.TestCase):
         self.assertEqual(ended.summary, "Completed refactoring")
 
         events = self.brain.get_events()
-        # Events: 1 project create, 1 start session 1, 1 end incomplete session 1, 1 start session 2, 1 end session 2
-        self.assertEqual(len(events), 5)
+        # Events: 1 project create, 1 set_active, 1 start session 1, 1 end incomplete session 1, 1 start session 2, 1 end session 2
+        self.assertEqual(len(events), 6)
 
     def test_tasks(self):
         self.brain.init_project("Test", "Desc", "Goal")
@@ -135,6 +135,70 @@ class TestBrain(unittest.TestCase):
 
         events = new_brain.get_events()
         self.assertTrue(len(events) > 0)
+
+    # --- v0.2 Tests ---
+    def test_active_project_management(self):
+        # Starts with None
+        self.assertIsNone(self.brain.get_active_project())
+
+        # Set active project
+        self.brain.set_active_project("PRJ-12345")
+        self.assertEqual(self.brain.get_active_project(), "PRJ-12345")
+
+        # Persistence check
+        new_brain = Brain(self.test_workspace)
+        self.assertEqual(new_brain.get_active_project(), "PRJ-12345")
+
+    def test_empty_boot_state(self):
+        # When project is not initialized
+        empty_briefing = self.brain.generate_boot_context()
+        self.assertIn("PROJECT:\nNone", empty_briefing)
+        self.assertIn("CURRENT STATUS:\nProject memory is not initialized in this workspace.", empty_briefing)
+        self.assertIn("RECOMMENDED NEXT ACTION:\nRun 'python brain.py init'", empty_briefing)
+
+    def test_boot_and_prioritization_rules(self):
+        # 1. Initialize project
+        self.brain.init_project("TestProj", "TestDesc", "BootGoal", "PRJ-TEST")
+        self.assertEqual(self.brain.get_active_project(), "PRJ-TEST")
+
+        # Priority 4: planning fallback (No tasks exist yet)
+        briefing = self.brain.generate_boot_context()
+        self.assertIn("PROJECT:\nTestProj", briefing)
+        self.assertIn("GOAL:\nBootGoal", briefing)
+        self.assertIn("ACTIVE SESSION:\nNone", briefing)
+        self.assertIn("NEXT PRIORITY TASK:\nNone", briefing)
+        self.assertIn("RECOMMENDED NEXT ACTION:\nDefine the first tasks for project 'TestProj' using 'python brain.py task add'.", briefing)
+
+        # Priority 3: Oldest Todo Task
+        # Add todo task 1
+        t1 = self.brain.create_task("Task 1", "First Todo")
+        # Add todo task 2
+        t2 = self.brain.create_task("Task 2", "Second Todo")
+
+        briefing = self.brain.generate_boot_context()
+        self.assertIn(f"NEXT PRIORITY TASK:\n{t1.id}: Task 1 (todo)", briefing)
+        self.assertIn(f"RECOMMENDED NEXT ACTION:\nStart working on task {t1.id}: Task 1", briefing)
+
+        # Priority 2: In-Progress Task (higher than todo)
+        # Mark Task 2 as in_progress
+        self.brain.update_task(t2.id, status="in_progress")
+        briefing = self.brain.generate_boot_context()
+        self.assertIn(f"NEXT PRIORITY TASK:\n{t2.id}: Task 2 (in_progress)", briefing)
+        self.assertIn(f"RECOMMENDED NEXT ACTION:\nContinue working on task {t2.id}: Task 2", briefing)
+
+        # Priority 1: Blocked Task (higher than in-progress or todo)
+        # Mark Task 1 as blocked
+        self.brain.update_task(t1.id, status="blocked")
+        briefing = self.brain.generate_boot_context()
+        self.assertIn(f"NEXT PRIORITY TASK:\n{t1.id}: Task 1 (blocked)", briefing)
+        self.assertIn(f"RECOMMENDED NEXT ACTION:\nResolve blocker on task {t1.id}: Task 1", briefing)
+
+        # Priority 4: Project planning work (only completed tasks remain)
+        self.brain.update_task(t1.id, status="completed")
+        self.brain.update_task(t2.id, status="completed")
+        briefing = self.brain.generate_boot_context()
+        self.assertIn("NEXT PRIORITY TASK:\nNone", briefing)
+        self.assertIn("RECOMMENDED NEXT ACTION:\nProject planning work: Define new tasks and milestones for the current phase.", briefing)
 
 if __name__ == "__main__":
     unittest.main()
