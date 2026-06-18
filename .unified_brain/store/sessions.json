@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "agent_name": "AgentA",
+    "goal": "Define base types",
+    "start_time": "2026-06-18T19:48:34Z",
+    "end_time": "2026-06-18T19:48:37Z",
+    "summary": "Finished schemas design and verified structure",
+    "status": "success",
+    "commit_hash": null
+  }
+]

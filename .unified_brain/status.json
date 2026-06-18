@@ -1,0 +1,68 @@
+{
+  "project_name": "Unified Brain",
+  "project_id": "PRJ-A98BD814",
+  "description": "Shared Memory System",
+  "goal": "Prove collaboration",
+  "current_phase": "MVP",
+  "status": "active",
+  "last_updated": "2026-06-18T19:48:37Z",
+  "current_session": null,
+  "recent_sessions": [
+    {
+      "id": 1,
+      "agent_name": "AgentA",
+      "goal": "Define base types",
+      "status": "success",
+      "summary": "Finished schemas design and verified structure",
+      "start_time": "2026-06-18T19:48:34Z",
+      "end_time": "2026-06-18T19:48:37Z",
+      "commit_hash": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TSK-001",
+      "title": "Define schemas",
+      "description": "Create base types and event model",
+      "status": "todo",
+      "assigned_agent": null,
+      "created_at": "2026-06-18T19:48:36Z",
+      "updated_at": "2026-06-18T19:48:36Z"
+    }
+  ],
+  "decisions": [],
+  "events": [
+    {
+      "event_id": "EVT-1D0795D9",
+      "agent_name": "System",
+      "action": "create",
+      "target_type": "project",
+      "target_id": "PRJ-A98BD814",
+      "timestamp": "2026-06-18T19:48:32Z"
+    },
+    {
+      "event_id": "EVT-1B684A61",
+      "agent_name": "AgentA",
+      "action": "start",
+      "target_type": "session",
+      "target_id": "1",
+      "timestamp": "2026-06-18T19:48:34Z"
+    },
+    {
+      "event_id": "EVT-F6EADFB0",
+      "agent_name": "AgentA",
+      "action": "create",
+      "target_type": "task",
+      "target_id": "TSK-001",
+      "timestamp": "2026-06-18T19:48:36Z"
+    },
+    {
+      "event_id": "EVT-2138F5AB",
+      "agent_name": "AgentA",
+      "action": "end",
+      "target_type": "session",
+      "target_id": "1",
+      "timestamp": "2026-06-18T19:48:37Z"
+    }
+  ]
+}
