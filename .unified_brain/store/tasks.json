@@ -38,5 +38,38 @@
     "updated_at": "2026-06-18T21:08:27Z",
     "project_id": "PRJ-91813218",
     "relevant_files": "src/privacy.py,src/cookie.py"
+  },
+  {
+    "id": "TSK-22B9E1",
+    "title": "TSK-010",
+    "description": "Determine whether Boot Context + Task Context allow an agent to complete work without scanning the entire repository.",
+    "status": "completed",
+    "assigned_agent": null,
+    "created_at": "2026-06-19T20:47:13Z",
+    "updated_at": "2026-06-19T20:47:56Z",
+    "project_id": "PRJ-242FD2B8",
+    "relevant_files": null
+  },
+  {
+    "id": "TSK-237BE8",
+    "title": "tsk-011",
+    "description": "Add support for listing all projects from the Unified Brain CLI.  Current behavior:  python3 brain.py project list  returns an error.  Desired behavior:  python3 brain.py project list  should display all available projects with:  - Project ID - Project Name - Status - Phase  The command should use the existing Brain API and project storage system.  The implementation must follow existing architecture patterns and avoid duplicating business logic.",
+    "status": "completed",
+    "assigned_agent": null,
+    "created_at": "2026-06-19T20:51:45Z",
+    "updated_at": "2026-06-19T20:52:33Z",
+    "project_id": "PRJ-242FD2B8",
+    "relevant_files": "brain.py core/api.py core/storage.py"
+  },
+  {
+    "id": "TSK-BBFEF9",
+    "title": "Finish TSK-013 Verification",
+    "description": "Verify that the handoff system works properly in CLI and UI",
+    "status": "todo",
+    "assigned_agent": "Codex",
+    "created_at": "2026-06-19T21:55:17Z",
+    "updated_at": "2026-06-19T21:55:19Z",
+    "project_id": "PRJ-242FD2B8",
+    "relevant_files": null
   }
 ]

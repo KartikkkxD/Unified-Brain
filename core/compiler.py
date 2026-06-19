@@ -58,7 +58,7 @@ def compile_status(storage: Storage):
         "goal": project.goal,
         "current_phase": project.current_phase,
         "status": project.status,
-        "last_updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "last_updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "current_session": current_session,
         "recent_sessions": recent_sessions[:10], # Keep last 10
         "tasks": [t.to_dict() for t in tasks],

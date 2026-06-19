@@ -1,4 +1,4 @@
-import { Plus, UserRound } from "lucide-react";
+import { Plus, UserRound, Pencil } from "lucide-react";
 import { FormEvent, useMemo, useState } from "react";
 import { TASK_STATUS_LABELS, TASK_STATUS_ORDER } from "../constants";
 import type { Task, TaskStatus } from "../types";
@@ -17,6 +17,7 @@ interface TaskBoardProps {
   }) => Promise<void>;
   onSelectTask: (taskId: string) => void;
   onUpdateStatus: (taskId: string, status: TaskStatus) => Promise<void>;
+  onEditTask?: (task: Task) => void;
 }
 
 const emptyForm = {
@@ -32,18 +33,33 @@ export function TaskBoard({
   isCreating,
   onCreateTask,
   onSelectTask,
-  onUpdateStatus
+  onUpdateStatus,
+  onEditTask
 }: TaskBoardProps) {
   const [form, setForm] = useState(emptyForm);
+  const [agentFilter, setAgentFilter] = useState<string>("all");
+
+  const filteredTasks = useMemo(() => {
+    if (agentFilter === "all") {
+      return tasks;
+    }
+    if (agentFilter === "unassigned") {
+      return tasks.filter((task) => !task.assigned_agent);
+    }
+    return tasks.filter(
+      (task) => task.assigned_agent?.toLowerCase() === agentFilter.toLowerCase()
+    );
+  }, [tasks, agentFilter]);
+
   const groupedTasks = useMemo(() => {
     return TASK_STATUS_ORDER.reduce<Record<TaskStatus, Task[]>>(
       (acc, status) => {
-        acc[status] = tasks.filter((task) => task.status === status);
+        acc[status] = filteredTasks.filter((task) => task.status === status);
         return acc;
       },
       { todo: [], in_progress: [], completed: [], blocked: [] }
     );
-  }, [tasks]);
+  }, [filteredTasks]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,6 +116,37 @@ export function TaskBoard({
         </button>
       </form>
 
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3">
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { id: "all", label: "All Tasks" },
+            { id: "gpt", label: "GPT" },
+            { id: "codex", label: "Codex" },
+            { id: "antigravity", label: "Antigravity" },
+            { id: "unassigned", label: "Unassigned" }
+          ].map((filter) => {
+            const isActive = agentFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                className={`inline-flex h-8 items-center justify-center rounded-md px-3 text-xs font-semibold transition cursor-pointer ${
+                  isActive
+                    ? "bg-zinc-950 text-white"
+                    : "border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950"
+                }`}
+                onClick={() => setAgentFilter(filter.id)}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="text-xs text-zinc-500">
+          Showing {filteredTasks.length} of {tasks.length} tasks
+        </div>
+      </div>
+
       <div className="grid gap-3 lg:grid-cols-2 min-[1360px]:grid-cols-4">
         {TASK_STATUS_ORDER.map((status) => (
           <div key={status} className="min-w-0 rounded-md border border-zinc-200 bg-white">
@@ -118,6 +165,7 @@ export function TaskBoard({
                   isUpdating={task.id === updatingTaskId}
                   onSelect={() => onSelectTask(task.id)}
                   onUpdateStatus={(nextStatus) => onUpdateStatus(task.id, nextStatus)}
+                  onEdit={() => onEditTask?.(task)}
                 />
               ))}
               {groupedTasks[status].length === 0 ? (
@@ -139,9 +187,10 @@ interface TaskRowProps {
   isUpdating: boolean;
   onSelect: () => void;
   onUpdateStatus: (status: TaskStatus) => Promise<void>;
+  onEdit: () => void;
 }
 
-function TaskRow({ task, isSelected, isUpdating, onSelect, onUpdateStatus }: TaskRowProps) {
+function TaskRow({ task, isSelected, isUpdating, onSelect, onUpdateStatus, onEdit }: TaskRowProps) {
   return (
     <div
       role="button"
@@ -161,8 +210,19 @@ function TaskRow({ task, isSelected, isUpdating, onSelect, onUpdateStatus }: Tas
       }}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="truncate text-xs font-medium text-zinc-500">{task.id}</div>
+        <div className="min-w-0 flex items-center gap-1.5">
+          <span className="truncate text-xs font-medium text-zinc-500">{task.id}</span>
+          <button
+            type="button"
+            className="inline-flex size-5 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950 transition cursor-pointer"
+            onClick={(event) => {
+              event.stopPropagation();
+              onEdit();
+            }}
+            title="Edit Task"
+          >
+            <Pencil className="size-3" />
+          </button>
         </div>
         <StatusPill status={task.status} />
       </div>

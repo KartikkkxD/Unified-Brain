@@ -1,0 +1,20 @@
+[
+  {
+    "name": "GPT",
+    "description": "GPT planner agent",
+    "role": "Planner",
+    "status": "active"
+  },
+  {
+    "name": "Codex",
+    "description": "Codex builder agent",
+    "role": "Builder",
+    "status": "active"
+  },
+  {
+    "name": "Antigravity",
+    "description": "Antigravity engineering agent",
+    "role": "Engineer",
+    "status": "active"
+  }
+]

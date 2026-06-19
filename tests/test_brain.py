@@ -2,7 +2,7 @@ import os
 import shutil
 import unittest
 from core.api import Brain
-from core.models import Project, Session, Task, Decision, Event
+from core.models import Project, Session, Task, Decision, Event, Agent, Handoff
 
 class TestBrain(unittest.TestCase):
     def setUp(self):
@@ -64,8 +64,8 @@ class TestBrain(unittest.TestCase):
         self.assertEqual(ended.summary, "Completed refactoring")
 
         events = self.brain.get_events()
-        # Events: 1 project create, 1 set_active, 1 start session 1, 1 end incomplete session 1, 1 start session 2, 1 end session 2
-        self.assertEqual(len(events), 6)
+        # Events: 1 project create, 1 set_active, 1 start session 1, 1 end incomplete session 1, 1 start session 2, 1 end session 2, 1 create handoff
+        self.assertEqual(len(events), 7)
 
     def test_tasks(self):
         self.brain.init_project("Test", "Desc", "Goal")
@@ -310,6 +310,70 @@ class TestBrain(unittest.TestCase):
         briefing = self.brain.generate_boot_context()
         self.assertIn("TASK CONTEXT:", briefing)
         self.assertIn("python3 brain.py task-context TSK-CODE", briefing)
+
+    def test_agent_registry(self):
+        # Starts with default seeded agents
+        agents = self.brain.get_agents()
+        self.assertEqual(len(agents), 3)
+        self.assertEqual(agents[0].name, "Antigravity")
+        self.assertEqual(agents[1].name, "Codex")
+        self.assertEqual(agents[2].name, "GPT")
+
+        # Save a new agent
+        agent = self.brain.save_agent("Gemini", "Google agent", "Assistant", "active")
+        self.assertEqual(agent.name, "Gemini")
+        self.assertEqual(agent.role, "Assistant")
+
+        # Verify SQL retrieve
+        retrieved = self.brain.storage.get_agent("Gemini")
+        self.assertIsNotNone(retrieved)
+        self.assertEqual(retrieved.description, "Google agent")
+
+        # Verify listing
+        agents = self.brain.get_agents()
+        self.assertEqual(len(agents), 4)
+
+    def test_handoff_system(self):
+        self.brain.init_project("Handoff Project", "Handoff Testing", "Achieve persistent continuity", "PRJ-HANDOFF")
+        session = self.brain.start_session("Antigravity", "Work on handoffs")
+        self.brain.create_task("T1", "Task one", "TSK-1")
+        self.brain.create_task("T2", "Task two", "TSK-2")
+
+        # 1. End session and verify auto-handoff generation
+        self.brain.end_session("success", "Implemented the core handoff storage and API")
+        
+        # Verify latest handoff
+        latest = self.brain.get_latest_handoff("PRJ-HANDOFF")
+        self.assertIsNotNone(latest)
+        self.assertEqual(latest.session_id, session.id)
+        self.assertEqual(latest.project_stage, "MVP")
+        self.assertEqual(latest.completion_percentage, 0) # 0 completed tasks
+        self.assertEqual(latest.what_was_done, "Implemented the core handoff storage and API")
+        self.assertIn("TSK-1: T1", latest.remains)
+        self.assertEqual(latest.recommended_next_action, "Start working on task TSK-1: T1")
+
+        # 2. Add another manual handoff
+        h = self.brain.add_handoff(
+            project_id="PRJ-HANDOFF",
+            session_id=session.id,
+            what_was_done="Completed handoffs manually",
+            files_changed="core/api.py,core/storage.py",
+            remains="UI features",
+            risks="None",
+            project_stage="Beta",
+            completion_percentage=80,
+            current_objective="Complete beta",
+            recommended_next_action="Implement React",
+            critical_files="src/App.tsx",
+            next_task_id="TSK-2",
+            next_agent="Codex"
+        )
+        self.assertEqual(h.project_stage, "Beta")
+        self.assertEqual(h.completion_percentage, 80)
+
+        # 3. Verify list retrieves both
+        handoffs = self.brain.get_handoffs("PRJ-HANDOFF")
+        self.assertEqual(len(handoffs), 2)
 
 if __name__ == "__main__":
     unittest.main()

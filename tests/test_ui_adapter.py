@@ -89,6 +89,89 @@ class TestUiAdapter(unittest.TestCase):
         self.assertIn("TASK:\nTSK-ADAPTER", task_context["output"])
         self.assertIn("RELATED DECISIONS:\n- DEC-ADAPTER: Adapter decision", task_context["output"])
 
+    def test_new_stabilization_actions(self):
+        # 1. create_project
+        snapshot = self.call_adapter({
+            "action": "create_project",
+            "params": {
+                "name": "New Test Project",
+                "description": "Description of new test project",
+                "goal": "Goal of new test project"
+            }
+        })
+        self.assertEqual(snapshot["project"]["name"], "New Test Project")
+        self.assertEqual(snapshot["project"]["goal"], "Goal of new test project")
+
+        # 2. start_session
+        snapshot = self.call_adapter({
+            "action": "start_session",
+            "params": {
+                "agentName": "Test Agent",
+                "goal": "Complete the stabilization phase"
+            }
+        })
+        self.assertIsNotNone(snapshot["activeSession"])
+        self.assertEqual(snapshot["activeSession"]["agent_name"], "Test Agent")
+        self.assertEqual(snapshot["activeSession"]["goal"], "Complete the stabilization phase")
+        self.assertEqual(snapshot["activeSession"]["status"], "running")
+
+        # 3. end_session
+        snapshot = self.call_adapter({
+            "action": "end_session",
+            "params": {
+                "status": "success",
+                "summary": "Everything passes and builds correctly"
+            }
+        })
+        self.assertIsNone(snapshot["activeSession"])
+        self.assertEqual(snapshot["sessions"][0]["status"], "success")
+        self.assertEqual(snapshot["sessions"][0]["summary"], "Everything passes and builds correctly")
+
+        # 4. create_decision
+        snapshot = self.call_adapter({
+            "action": "create_decision",
+            "params": {
+                "title": "Decide on modals",
+                "context": "Need simple, inline modal components",
+                "decision": "Use standard Tailwind flex/backdrop layouts",
+                "consequences": "Allows fully self-contained styling"
+            }
+        })
+        self.assertEqual(snapshot["decisions"][0]["title"], "Decide on modals")
+        self.assertEqual(snapshot["decisions"][0]["context"], "Need simple, inline modal components")
+
+        # 5. update_task with extended fields
+        task = self.brain.create_task("T", "D", "TSK-EDIT-ME")
+        snapshot = self.call_adapter({
+            "action": "update_task",
+            "params": {
+                "id": "TSK-EDIT-ME",
+                "title": "Edited Task Title",
+                "description": "Edited Task Description",
+                "assignedAgent": "Antigravity",
+                "relevantFiles": "src/App.tsx,src/styles.css"
+            }
+        })
+        updated_task = [t for t in snapshot["tasks"] if t["id"] == "TSK-EDIT-ME"][0]
+        self.assertEqual(updated_task["title"], "Edited Task Title")
+        self.assertEqual(updated_task["description"], "Edited Task Description")
+        self.assertEqual(updated_task["assigned_agent"], "Antigravity")
+        self.assertEqual(updated_task["relevant_files"], "src/App.tsx,src/styles.css")
+
+        # 6. create_agent and verify list in snapshot
+        snapshot = self.call_adapter({
+            "action": "create_agent",
+            "params": {
+                "name": "Gemini",
+                "description": "Google Gemini model",
+                "role": "Assistant",
+                "status": "active"
+            }
+        })
+        self.assertEqual(len(snapshot["agents"]), 4)
+        gemini_agent = [a for a in snapshot["agents"] if a["name"] == "Gemini"][0]
+        self.assertEqual(gemini_agent["role"], "Assistant")
+
 
 if __name__ == "__main__":
     unittest.main()

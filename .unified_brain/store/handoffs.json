@@ -1,0 +1,19 @@
+[
+  {
+    "handoff_id": "HDF-DA5FAF",
+    "project_id": "PRJ-242FD2B8",
+    "session_id": 7,
+    "created_at": "2026-06-19T21:55:21Z",
+    "what_was_done": "Completed the implementation of TSK-013 first-class Handoff system including storage layers, CLI commands, and React components.",
+    "files_changed": ".unified_brain/status.json,.unified_brain/status.md,.unified_brain/store/events.json,.unified_brain/store/sessions.json,.unified_brain/store/tasks.json,ACTIVE_PROJECT,brain.py,core/api.py,core/compiler.py,core/models.py,core/storage.py,src/App.tsx,src/api/brainClient.ts,src/components/ContextPanels.tsx,src/components/DecisionList.tsx,src/components/Sidebar.tsx,src/components/TaskBoard.tsx,src/types.ts,tests/test_brain.py,tests/test_ui_adapter.py,ui/brain_adapter.py,vite.config.ts",
+    "remains": "TSK-BBFEF9: Finish TSK-013 Verification",
+    "risks": "No known blockers or high risks.",
+    "project_stage": "MVP",
+    "completion_percentage": 66,
+    "current_objective": "Verify multi-agent persistence",
+    "recommended_next_action": "Start working on task TSK-BBFEF9: Finish TSK-013 Verification",
+    "critical_files": ".unified_brain/status.json,.unified_brain/status.md,.unified_brain/store/events.json",
+    "next_task_id": "TSK-BBFEF9",
+    "next_agent": "Codex"
+  }
+]

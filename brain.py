@@ -190,6 +190,15 @@ def cmd_project(args):
     elif args.proj_action == "set-active":
         brain.set_active_project(args.project_id)
         print(f"Active project set to '{args.project_id}'.")
+    elif args.proj_action == "list":
+        projects = brain.get_projects()
+        if not projects:
+            print("No projects found.")
+            return
+        print(f"{'Project ID':<15} | {'Project Name':<30} | {'Status':<12} | {'Phase':<10}")
+        print("-" * 78)
+        for p in projects:
+            print(f"{p.project_id:<15} | {p.name[:30]:<30} | {p.status:<12} | {p.current_phase:<10}")
 
 def cmd_boot(args):
     workspace = os.getcwd()
@@ -206,6 +215,56 @@ def cmd_task_context(args):
     except Exception as e:
         print(f"Error: {e}")
         sys.exit(1)
+
+def cmd_handoff(args):
+    workspace = os.getcwd()
+    brain = get_brain(workspace)
+    if args.handoff_action == "create":
+        h = brain.add_handoff(
+            project_id=brain.get_active_project(),
+            session_id=args.session_id,
+            what_was_done=args.done,
+            files_changed=args.files,
+            remains=args.remains,
+            risks=args.risks,
+            project_stage=args.stage,
+            completion_percentage=args.pct,
+            current_objective=args.objective,
+            recommended_next_action=args.action,
+            critical_files=args.critical,
+            next_task_id=args.next_task,
+            next_agent=args.next_agent
+        )
+        print(f"Handoff recorded successfully: [{h.handoff_id}] for Session #{h.session_id}")
+    elif args.handoff_action == "list":
+        handoffs = brain.get_handoffs()
+        if not handoffs:
+            print("No handoffs found.")
+            return
+        print(f"{'Handoff ID':<12} | {'Session':<7} | {'Stage':<10} | {'Progress':<8} | {'Created At':<20}")
+        print("-" * 78)
+        for h in handoffs:
+            print(f"{h.handoff_id:<12} | {h.session_id:<7} | {h.project_stage:<10} | {h.completion_percentage:>7}% | {h.created_at:<20}")
+    elif args.handoff_action == "show":
+        h = brain.storage.get_handoff(args.handoff_id)
+        if not h:
+            print(f"Error: Handoff with ID '{args.handoff_id}' not found.")
+            return
+        print(f"Handoff: {h.handoff_id}")
+        print(f"Session: #{h.session_id} | Created At: {h.created_at}")
+        print(f"Project Stage: {h.project_stage} | Completion: {h.completion_percentage}%")
+        print(f"Current Objective: {h.current_objective}")
+        print(f"Recommended Next Action: {h.recommended_next_action}")
+        print(f"Critical Files: {h.critical_files}")
+        print("-" * 50)
+        print(f"What Was Done:\n{h.what_was_done}\n")
+        print(f"Files Changed:\n{h.files_changed}\n")
+        print(f"Remaining Work:\n{h.remains}\n")
+        print(f"Risks / Notes:\n{h.risks}\n")
+        if h.next_task_id:
+            print(f"Next Task: {h.next_task_id}")
+        if h.next_agent:
+            print(f"Next Agent: {h.next_agent}")
 
 def main():
     parser = argparse.ArgumentParser(description="Unified Brain Shared Memory System CLI")
@@ -280,6 +339,8 @@ def main():
     
     p_set_active = proj_sub.add_parser("set-active", help="Set currently active project ID")
     p_set_active.add_argument("project_id", help="Project ID/name to set active")
+    
+    proj_sub.add_parser("list", help="List all projects")
 
     # boot
     p_boot = subparsers.add_parser("boot", help="Generate agent startup briefing")
@@ -289,6 +350,30 @@ def main():
     p_task_context = subparsers.add_parser("task-context", help="Show context briefing for a specific task")
     p_task_context.add_argument("task_id", help="ID of the task to get context for")
     p_task_context.set_defaults(func=cmd_task_context)
+
+    # handoff
+    p_handoff = subparsers.add_parser("handoff", help="Manage handoff snapshots")
+    p_handoff.set_defaults(func=cmd_handoff)
+    handoff_sub = p_handoff.add_subparsers(dest="handoff_action", required=True)
+    
+    h_create = handoff_sub.add_parser("create", help="Create a handoff manually")
+    h_create.add_argument("--session-id", type=int, required=True, help="Session ID")
+    h_create.add_argument("--done", required=True, help="What was done in the session")
+    h_create.add_argument("--files", required=True, help="Comma-separated files changed")
+    h_create.add_argument("--remains", required=True, help="Remaining work")
+    h_create.add_argument("--risks", required=True, help="Risks or notes")
+    h_create.add_argument("--stage", required=True, help="Project stage")
+    h_create.add_argument("--pct", type=int, required=True, help="Completion percentage")
+    h_create.add_argument("--objective", required=True, help="Current objective")
+    h_create.add_argument("--action", required=True, help="Recommended next action")
+    h_create.add_argument("--critical", required=True, help="Comma-separated critical files to check next")
+    h_create.add_argument("--next-task", help="Recommended next task ID")
+    h_create.add_argument("--next-agent", help="Recommended next agent")
+
+    h_list = handoff_sub.add_parser("list", help="List all handoffs for the active project")
+    
+    h_show = handoff_sub.add_parser("show", help="Show details of a specific handoff")
+    h_show.add_argument("handoff_id", help="Handoff ID")
 
     args = parser.parse_args()
     

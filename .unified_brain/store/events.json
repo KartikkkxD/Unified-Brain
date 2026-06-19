@@ -322,5 +322,149 @@
     "target_id": "PRJ-NONEXISTENT",
     "timestamp": "2026-06-18T22:11:58Z",
     "project_id": "PRJ-NONEXISTENT"
+  },
+  {
+    "event_id": "EVT-8F374C43",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-242FD2B8",
+    "timestamp": "2026-06-19T18:42:39Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-B21CD3C3",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-6A37E466",
+    "timestamp": "2026-06-19T18:42:45Z",
+    "project_id": "PRJ-6A37E466"
+  },
+  {
+    "event_id": "EVT-5DE60511",
+    "agent_name": "System",
+    "action": "set_active",
+    "target_type": "project",
+    "target_id": "PRJ-242FD2B8",
+    "timestamp": "2026-06-19T18:42:48Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-BD0B56C1",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "TSK-22B9E1",
+    "timestamp": "2026-06-19T20:47:13Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-F236AFF9",
+    "agent_name": "Antigravity",
+    "action": "start",
+    "target_type": "session",
+    "target_id": "5",
+    "timestamp": "2026-06-19T20:47:55Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-9A8FAED8",
+    "agent_name": "Antigravity",
+    "action": "update",
+    "target_type": "task",
+    "target_id": "TSK-22B9E1",
+    "timestamp": "2026-06-19T20:47:56Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-B2F3B5DB",
+    "agent_name": "Antigravity",
+    "action": "end",
+    "target_type": "session",
+    "target_id": "5",
+    "timestamp": "2026-06-19T20:47:58Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-AB9BF6EA",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "TSK-237BE8",
+    "timestamp": "2026-06-19T20:51:45Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-455BB799",
+    "agent_name": "Antigravity",
+    "action": "start",
+    "target_type": "session",
+    "target_id": "6",
+    "timestamp": "2026-06-19T20:52:10Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-5471A3D5",
+    "agent_name": "Antigravity",
+    "action": "update",
+    "target_type": "task",
+    "target_id": "TSK-237BE8",
+    "timestamp": "2026-06-19T20:52:33Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-FD5E75A7",
+    "agent_name": "Antigravity",
+    "action": "end",
+    "target_type": "session",
+    "target_id": "6",
+    "timestamp": "2026-06-19T20:52:35Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-86E421AF",
+    "agent_name": "Antigravity",
+    "action": "start",
+    "target_type": "session",
+    "target_id": "7",
+    "timestamp": "2026-06-19T21:55:13Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-1CC4C7F8",
+    "agent_name": "Antigravity",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "TSK-BBFEF9",
+    "timestamp": "2026-06-19T21:55:17Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-8DCCE0F8",
+    "agent_name": "Antigravity",
+    "action": "update",
+    "target_type": "task",
+    "target_id": "TSK-BBFEF9",
+    "timestamp": "2026-06-19T21:55:19Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-904F872B",
+    "agent_name": "Antigravity",
+    "action": "end",
+    "target_type": "session",
+    "target_id": "7",
+    "timestamp": "2026-06-19T21:55:21Z",
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "event_id": "EVT-999EFC46",
+    "agent_name": "System",
+    "action": "create",
+    "target_type": "handoff",
+    "target_id": "HDF-DA5FAF",
+    "timestamp": "2026-06-19T21:55:21Z",
+    "project_id": "PRJ-242FD2B8"
   }
 ]

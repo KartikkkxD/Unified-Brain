@@ -2,7 +2,7 @@ import os
 import json
 import sqlite3
 from typing import List, Dict, Any, Optional
-from core.models import Project, Session, Task, Decision, Event
+from core.models import Project, Session, Task, Decision, Event, Agent, Handoff
 
 class Storage:
     def __init__(self, workspace_path: str):
@@ -107,6 +107,37 @@ class Storage:
         );
         """)
         
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS agents (
+            name TEXT PRIMARY KEY,
+            description TEXT,
+            role TEXT NOT NULL,
+            status TEXT CHECK(status IN ('active', 'inactive')) DEFAULT 'active'
+        );
+        """)
+        
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS handoffs (
+            handoff_id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL,
+            session_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            what_was_done TEXT NOT NULL,
+            files_changed TEXT NOT NULL,
+            remains TEXT NOT NULL,
+            risks TEXT NOT NULL,
+            project_stage TEXT NOT NULL,
+            completion_percentage INTEGER NOT NULL,
+            current_objective TEXT NOT NULL,
+            recommended_next_action TEXT NOT NULL,
+            critical_files TEXT NOT NULL,
+            next_task_id TEXT,
+            next_agent TEXT,
+            FOREIGN KEY(project_id) REFERENCES project(project_id),
+            FOREIGN KEY(session_id) REFERENCES sessions(id)
+        );
+        """)
+        
         conn.commit()
         conn.close()
 
@@ -137,16 +168,27 @@ class Storage:
         tasks_data = self._read_json("tasks.json", default=[])
         decisions_data = self._read_json("decisions.json", default=[])
         events_data = self._read_json("events.json", default=[])
+        agents_data = self._read_json("agents.json")
+        handoffs_data = self._read_json("handoffs.json", default=[])
+        if not agents_data:
+            agents_data = [
+                {"name": "GPT", "description": "GPT planner agent", "role": "Planner", "status": "active"},
+                {"name": "Codex", "description": "Codex builder agent", "role": "Builder", "status": "active"},
+                {"name": "Antigravity", "description": "Antigravity engineering agent", "role": "Engineer", "status": "active"}
+            ]
+            self._write_json("agents.json", agents_data)
 
         conn = self._get_connection()
         cursor = conn.cursor()
 
-        # Clear existing records to avoid duplicate keys/inconsistencies during sync
-        cursor.execute("DELETE FROM project;")
-        cursor.execute("DELETE FROM sessions;")
-        cursor.execute("DELETE FROM tasks;")
-        cursor.execute("DELETE FROM decisions;")
+        # Clear existing records in reverse dependency order (child tables first) to prevent foreign key integrity errors
+        cursor.execute("DELETE FROM handoffs;")
         cursor.execute("DELETE FROM events;")
+        cursor.execute("DELETE FROM decisions;")
+        cursor.execute("DELETE FROM tasks;")
+        cursor.execute("DELETE FROM sessions;")
+        cursor.execute("DELETE FROM project;")
+        cursor.execute("DELETE FROM agents;")
 
         for proj in projects_data:
             cursor.execute("""
@@ -221,6 +263,42 @@ class Storage:
                 evt.get("target_type"),
                 evt.get("target_id"),
                 evt.get("project_id")
+            ))
+
+        for agent in agents_data:
+            cursor.execute("""
+            INSERT INTO agents (name, description, role, status)
+            VALUES (?, ?, ?, ?);
+            """, (
+                agent.get("name"),
+                agent.get("description"),
+                agent.get("role"),
+                agent.get("status", "active")
+            ))
+
+        for h in handoffs_data:
+            cursor.execute("""
+            INSERT INTO handoffs (
+                handoff_id, project_id, session_id, created_at, what_was_done, files_changed, remains, risks,
+                project_stage, completion_percentage, current_objective, recommended_next_action, critical_files,
+                next_task_id, next_agent
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """, (
+                h.get("handoff_id"),
+                h.get("project_id"),
+                h.get("session_id"),
+                h.get("created_at"),
+                h.get("what_was_done"),
+                h.get("files_changed"),
+                h.get("remains"),
+                h.get("risks"),
+                h.get("project_stage"),
+                h.get("completion_percentage"),
+                h.get("current_objective"),
+                h.get("recommended_next_action"),
+                h.get("critical_files"),
+                h.get("next_task_id"),
+                h.get("next_agent")
             ))
 
         conn.commit()
@@ -662,3 +740,193 @@ class Storage:
             )
             for row in rows
         ]
+
+    # --- Agent Registry Persistence ---
+    def save_agent(self, agent: Agent):
+        # 1. Update JSON
+        agents = self._read_json("agents.json", default=[])
+        updated_agents = []
+        found = False
+        for a in agents:
+            if a.get("name") == agent.name:
+                updated_agents.append(agent.to_dict())
+                found = True
+            else:
+                updated_agents.append(a)
+        if not found:
+            updated_agents.append(agent.to_dict())
+        self._write_json("agents.json", updated_agents)
+
+        # 2. Update SQLite
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+        INSERT OR REPLACE INTO agents (name, description, role, status)
+        VALUES (?, ?, ?, ?);
+        """, (
+            agent.name,
+            agent.description,
+            agent.role,
+            agent.status
+        ))
+        conn.commit()
+        conn.close()
+
+    def get_agent(self, name: str) -> Optional[Agent]:
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM agents WHERE name = ?;", (name,))
+        row = cursor.fetchone()
+        conn.close()
+        if row:
+            return Agent(
+                name=row["name"],
+                description=row["description"],
+                role=row["role"],
+                status=row["status"]
+            )
+        return None
+
+    def list_agents(self) -> List[Agent]:
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM agents ORDER BY name ASC;")
+        rows = cursor.fetchall()
+        conn.close()
+        return [
+            Agent(
+                name=row["name"],
+                description=row["description"],
+                role=row["role"],
+                status=row["status"]
+            )
+            for row in rows
+        ]
+
+    # --- Handoff Persistence ---
+    def save_handoff(self, handoff: Handoff) -> Handoff:
+        # 1. Update JSON
+        handoffs = self._read_json("handoffs.json", default=[])
+        updated_handoffs = []
+        found = False
+        for h in handoffs:
+            if h.get("handoff_id") == handoff.handoff_id:
+                updated_handoffs.append(handoff.to_dict())
+                found = True
+            else:
+                updated_handoffs.append(h)
+        if not found:
+            updated_handoffs.append(handoff.to_dict())
+        self._write_json("handoffs.json", updated_handoffs)
+
+        # 2. Update SQLite
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+        INSERT OR REPLACE INTO handoffs (
+            handoff_id, project_id, session_id, created_at, what_was_done, files_changed, remains, risks,
+            project_stage, completion_percentage, current_objective, recommended_next_action, critical_files,
+            next_task_id, next_agent
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        """, (
+            handoff.handoff_id,
+            handoff.project_id,
+            handoff.session_id,
+            handoff.created_at,
+            handoff.what_was_done,
+            handoff.files_changed,
+            handoff.remains,
+            handoff.risks,
+            handoff.project_stage,
+            handoff.completion_percentage,
+            handoff.current_objective,
+            handoff.recommended_next_action,
+            handoff.critical_files,
+            handoff.next_task_id,
+            handoff.next_agent
+        ))
+        conn.commit()
+        conn.close()
+        return handoff
+
+    def get_handoff(self, handoff_id: str) -> Optional[Handoff]:
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM handoffs WHERE handoff_id = ?;", (handoff_id,))
+        row = cursor.fetchone()
+        conn.close()
+        if row:
+            return Handoff(
+                handoff_id=row["handoff_id"],
+                project_id=row["project_id"],
+                session_id=row["session_id"],
+                created_at=row["created_at"],
+                what_was_done=row["what_was_done"],
+                files_changed=row["files_changed"],
+                remains=row["remains"],
+                risks=row["risks"],
+                project_stage=row["project_stage"],
+                completion_percentage=row["completion_percentage"],
+                current_objective=row["current_objective"],
+                recommended_next_action=row["recommended_next_action"],
+                critical_files=row["critical_files"],
+                next_task_id=row["next_task_id"],
+                next_agent=row["next_agent"]
+            )
+        return None
+
+    def list_handoffs(self, project_id: Optional[str] = None) -> List[Handoff]:
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        if project_id:
+            cursor.execute("SELECT * FROM handoffs WHERE project_id = ? ORDER BY created_at ASC;", (project_id,))
+        else:
+            cursor.execute("SELECT * FROM handoffs ORDER BY created_at ASC;")
+        rows = cursor.fetchall()
+        conn.close()
+        return [
+            Handoff(
+                handoff_id=row["handoff_id"],
+                project_id=row["project_id"],
+                session_id=row["session_id"],
+                created_at=row["created_at"],
+                what_was_done=row["what_was_done"],
+                files_changed=row["files_changed"],
+                remains=row["remains"],
+                risks=row["risks"],
+                project_stage=row["project_stage"],
+                completion_percentage=row["completion_percentage"],
+                current_objective=row["current_objective"],
+                recommended_next_action=row["recommended_next_action"],
+                critical_files=row["critical_files"],
+                next_task_id=row["next_task_id"],
+                next_agent=row["next_agent"]
+            )
+            for row in rows
+        ]
+
+    def get_latest_handoff(self, project_id: str) -> Optional[Handoff]:
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM handoffs WHERE project_id = ? ORDER BY created_at DESC LIMIT 1;", (project_id,))
+        row = cursor.fetchone()
+        conn.close()
+        if row:
+            return Handoff(
+                handoff_id=row["handoff_id"],
+                project_id=row["project_id"],
+                session_id=row["session_id"],
+                created_at=row["created_at"],
+                what_was_done=row["what_was_done"],
+                files_changed=row["files_changed"],
+                remains=row["remains"],
+                risks=row["risks"],
+                project_stage=row["project_stage"],
+                completion_percentage=row["completion_percentage"],
+                current_objective=row["current_objective"],
+                recommended_next_action=row["recommended_next_action"],
+                critical_files=row["critical_files"],
+                next_task_id=row["next_task_id"],
+                next_agent=row["next_agent"]
+            )
+        return None

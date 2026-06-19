@@ -27,10 +27,23 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
               {formatDateTime(decision.created_at)}
             </time>
           </div>
-          <p className="mt-3 text-sm leading-6 text-zinc-600">{decision.decision}</p>
-          {decision.consequences ? (
-            <p className="mt-2 text-sm leading-6 text-zinc-500">{decision.consequences}</p>
-          ) : null}
+          
+          <div className="mt-3 space-y-2">
+            <div>
+              <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider block">Context</span>
+              <p className="text-sm leading-6 text-zinc-700 whitespace-pre-wrap">{decision.context}</p>
+            </div>
+            <div>
+              <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider block">Decision</span>
+              <p className="text-sm leading-6 text-zinc-800 font-medium whitespace-pre-wrap">{decision.decision}</p>
+            </div>
+            {decision.consequences ? (
+              <div>
+                <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider block">Consequences</span>
+                <p className="text-sm leading-6 text-zinc-600 whitespace-pre-wrap">{decision.consequences}</p>
+              </div>
+            ) : null}
+          </div>
         </article>
       ))}
     </div>

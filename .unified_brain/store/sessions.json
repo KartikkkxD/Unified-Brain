@@ -38,5 +38,38 @@
     "summary": "Completed task TSK-001 by verifying that the memory schemas (Project, Session, Task, Decision, Event) are correctly defined in core/models.py, storage is implemented in core/storage.py, and unit tests pass.",
     "status": "success",
     "commit_hash": "aaaaa19dc2f8e90df219f92b720dc1be752f8ef7"
+  },
+  {
+    "id": 5,
+    "agent_name": "Antigravity",
+    "goal": "Complete TSK-010 and evaluate Boot/Task context self-discovery efficiency",
+    "start_time": "2026-06-19T20:47:55Z",
+    "end_time": "2026-06-19T20:47:58Z",
+    "summary": "Confirmed that Boot Context and Task Context are sufficient to understand the active project, identify next priority task, discover context files, and complete the work without scanning the workspace.",
+    "status": "success",
+    "commit_hash": null,
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "id": 6,
+    "agent_name": "Antigravity",
+    "goal": "Implement project listing in CLI under TSK-011",
+    "start_time": "2026-06-19T20:52:10Z",
+    "end_time": "2026-06-19T20:52:35Z",
+    "summary": "Implemented list subcommand under project command in CLI to display Project ID, Project Name, Status, and Phase using existing Brain API. Verified command output.",
+    "status": "success",
+    "commit_hash": null,
+    "project_id": "PRJ-242FD2B8"
+  },
+  {
+    "id": 7,
+    "agent_name": "Antigravity",
+    "goal": "E2E Handoff test",
+    "start_time": "2026-06-19T21:55:13Z",
+    "end_time": "2026-06-19T21:55:21Z",
+    "summary": "Completed the implementation of TSK-013 first-class Handoff system including storage layers, CLI commands, and React components.",
+    "status": "success",
+    "commit_hash": null,
+    "project_id": "PRJ-242FD2B8"
   }
 ]

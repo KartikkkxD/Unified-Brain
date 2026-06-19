@@ -115,6 +115,24 @@ function localBrainApiPlugin(): Plugin {
       } else if (req.method === "POST" && pathname === "/api/projects/active") {
         const body = await readRequestBody(req);
         payload = { action: "set_active_project", params: body };
+      } else if (req.method === "POST" && pathname === "/api/projects") {
+        const body = await readRequestBody(req);
+        payload = { action: "create_project", params: body };
+      } else if (req.method === "POST" && pathname === "/api/sessions/start") {
+        const body = await readRequestBody(req);
+        payload = { action: "start_session", params: body };
+      } else if (req.method === "POST" && pathname === "/api/sessions/end") {
+        const body = await readRequestBody(req);
+        payload = { action: "end_session", params: body };
+      } else if (req.method === "POST" && pathname === "/api/decisions") {
+        const body = await readRequestBody(req);
+        payload = { action: "create_decision", params: body };
+      } else if (req.method === "POST" && pathname === "/api/agents") {
+        const body = await readRequestBody(req);
+        payload = { action: "create_agent", params: body };
+      } else if (req.method === "POST" && pathname === "/api/handoffs") {
+        const body = await readRequestBody(req);
+        payload = { action: "create_handoff", params: body };
       } else if (req.method === "POST" && pathname === "/api/tasks") {
         const body = await readRequestBody(req);
         payload = { action: "create_task", params: body };

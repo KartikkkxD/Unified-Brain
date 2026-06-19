@@ -1,10 +1,10 @@
 from dataclasses import dataclass, asdict, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict, Any
 
 def get_current_timestamp() -> str:
     # Use timezone-aware formatting compatible with standard JSON parsers
-    return datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 @dataclass
 class Project:
@@ -94,4 +94,43 @@ class Event:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'Event':
+        return cls(**data)
+
+@dataclass
+class Agent:
+    name: str
+    description: str
+    role: str
+    status: str = "active"  # active, inactive
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'Agent':
+        return cls(**data)
+
+@dataclass
+class Handoff:
+    handoff_id: str
+    project_id: str
+    session_id: int
+    created_at: str
+    what_was_done: str
+    files_changed: str
+    remains: str
+    risks: str
+    project_stage: str
+    completion_percentage: int
+    current_objective: str
+    recommended_next_action: str
+    critical_files: str
+    next_task_id: Optional[str] = None
+    next_agent: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'Handoff':
         return cls(**data)

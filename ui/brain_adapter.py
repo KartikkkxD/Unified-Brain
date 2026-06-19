@@ -65,7 +65,10 @@ def build_snapshot(brain: Brain) -> Dict[str, Any]:
         "events": to_list(sorted(events, key=lambda item: item.timestamp, reverse=True)[:20]),
         "bootContext": boot_context,
         "nextPriorityTask": extract_section(boot_context, "NEXT PRIORITY TASK"),
-        "recommendedAction": extract_section(boot_context, "RECOMMENDED NEXT ACTION")
+        "recommendedAction": extract_section(boot_context, "RECOMMENDED NEXT ACTION"),
+        "agents": to_list(brain.get_agents()),
+        "handoffs": to_list(sorted(brain.get_handoffs(), key=lambda h: h.created_at, reverse=True)),
+        "latestHandoff": to_dict(brain.get_latest_handoff(brain.get_active_project())) if brain.get_active_project() else None
     }
 
 
@@ -91,6 +94,77 @@ def handle_request(request: Dict[str, Any]) -> Dict[str, Any]:
         brain.set_active_project(project_id)
         return build_snapshot(brain)
 
+    if action == "create_project":
+        name = require_string(params, "name")
+        description = require_string(params, "description")
+        goal = require_string(params, "goal")
+        brain.init_project(name=name, description=description, goal=goal)
+        return build_snapshot(brain)
+
+    if action == "start_session":
+        agent_name = require_string(params, "agentName")
+        goal = require_string(params, "goal")
+        brain.start_session(agent_name=agent_name, goal=goal)
+        return build_snapshot(brain)
+
+    if action == "end_session":
+        status = require_string(params, "status")
+        summary = require_string(params, "summary")
+        brain.end_session(status=status, summary=summary)
+        return build_snapshot(brain)
+
+    if action == "create_decision":
+        title = require_string(params, "title")
+        context = require_string(params, "context")
+        decision = require_string(params, "decision")
+        consequences = params.get("consequences")
+        if consequences is not None and not isinstance(consequences, str):
+            raise ValueError("consequences must be a string")
+        brain.add_decision(title=title, context=context, decision=decision, consequences=consequences)
+        return build_snapshot(brain)
+
+    if action == "create_agent":
+        name = require_string(params, "name")
+        description = require_string(params, "description")
+        role = require_string(params, "role")
+        status = params.get("status", "active")
+        if status not in ("active", "inactive"):
+            raise ValueError("status must be active or inactive")
+        brain.save_agent(name=name, description=description, role=role, status=status)
+        return build_snapshot(brain)
+
+    if action == "create_handoff":
+        project_id = brain.get_active_project()
+        session_id = int(params.get("sessionId") or 0)
+        what_was_done = require_string(params, "whatWasDone")
+        files_changed = require_string(params, "filesChanged")
+        remains = require_string(params, "remains")
+        risks = require_string(params, "risks")
+        project_stage = require_string(params, "projectStage")
+        completion_percentage = int(params.get("completionPercentage") or 0)
+        current_objective = require_string(params, "currentObjective")
+        recommended_next_action = require_string(params, "recommendedNextAction")
+        critical_files = require_string(params, "criticalFiles")
+        next_task_id = params.get("nextTaskId")
+        next_agent = params.get("nextAgent")
+        
+        brain.add_handoff(
+            project_id=project_id,
+            session_id=session_id,
+            what_was_done=what_was_done,
+            files_changed=files_changed,
+            remains=remains,
+            risks=risks,
+            project_stage=project_stage,
+            completion_percentage=completion_percentage,
+            current_objective=current_objective,
+            recommended_next_action=recommended_next_action,
+            critical_files=critical_files,
+            next_task_id=next_task_id,
+            next_agent=next_agent
+        )
+        return build_snapshot(brain)
+
     if action == "create_task":
         title = require_string(params, "title")
         description = require_string(params, "description")
@@ -102,8 +176,35 @@ def handle_request(request: Dict[str, Any]) -> Dict[str, Any]:
 
     if action == "update_task":
         task_id = require_string(params, "id")
-        status = require_string(params, "status")
-        brain.update_task(task_id=task_id, status=status)
+        
+        status = params.get("status")
+        if status is not None and not isinstance(status, str):
+            raise ValueError("status must be a string")
+            
+        assigned_agent = params.get("assignedAgent")
+        if assigned_agent is not None and not isinstance(assigned_agent, str):
+            raise ValueError("assignedAgent must be a string")
+            
+        relevant_files = params.get("relevantFiles")
+        if relevant_files is not None and not isinstance(relevant_files, str):
+            raise ValueError("relevantFiles must be a string")
+            
+        title = params.get("title")
+        if title is not None and not isinstance(title, str):
+            raise ValueError("title must be a string")
+            
+        description = params.get("description")
+        if description is not None and not isinstance(description, str):
+            raise ValueError("description must be a string")
+            
+        brain.update_task(
+            task_id=task_id,
+            status=status,
+            assigned_agent=assigned_agent,
+            relevant_files=relevant_files,
+            title=title,
+            description=description
+        )
         return build_snapshot(brain)
 
     if action == "boot_context":

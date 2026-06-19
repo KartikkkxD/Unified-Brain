@@ -1,108 +1,251 @@
 {
-  "project_name": "Website Builder",
-  "project_id": "PRJ-6A37E466",
-  "description": "Builds simple websites",
-  "goal": "Launch version 1.0",
+  "project_name": "Unified Brain Test",
+  "project_id": "PRJ-242FD2B8",
+  "description": "Testing shared memory",
+  "goal": "Verify multi-agent persistence",
   "current_phase": "MVP",
   "status": "active",
-  "last_updated": "2026-06-18T22:11:46Z",
+  "last_updated": "2026-06-19T21:55:21Z",
   "current_session": null,
-  "recent_sessions": [],
+  "recent_sessions": [
+    {
+      "id": 7,
+      "agent_name": "Antigravity",
+      "goal": "E2E Handoff test",
+      "status": "success",
+      "summary": "Completed the implementation of TSK-013 first-class Handoff system including storage layers, CLI commands, and React components.",
+      "start_time": "2026-06-19T21:55:13Z",
+      "end_time": "2026-06-19T21:55:21Z",
+      "commit_hash": null
+    },
+    {
+      "id": 6,
+      "agent_name": "Antigravity",
+      "goal": "Implement project listing in CLI under TSK-011",
+      "status": "success",
+      "summary": "Implemented list subcommand under project command in CLI to display Project ID, Project Name, Status, and Phase using existing Brain API. Verified command output.",
+      "start_time": "2026-06-19T20:52:10Z",
+      "end_time": "2026-06-19T20:52:35Z",
+      "commit_hash": null
+    },
+    {
+      "id": 5,
+      "agent_name": "Antigravity",
+      "goal": "Complete TSK-010 and evaluate Boot/Task context self-discovery efficiency",
+      "status": "success",
+      "summary": "Confirmed that Boot Context and Task Context are sufficient to understand the active project, identify next priority task, discover context files, and complete the work without scanning the workspace.",
+      "start_time": "2026-06-19T20:47:55Z",
+      "end_time": "2026-06-19T20:47:58Z",
+      "commit_hash": null
+    }
+  ],
   "tasks": [
     {
-      "id": "TSK-WEB-01",
-      "title": "Design landing page",
-      "description": "Create mocks and layouts",
-      "status": "in_progress",
+      "id": "TSK-22B9E1",
+      "title": "TSK-010",
+      "description": "Determine whether Boot Context + Task Context allow an agent to complete work without scanning the entire repository.",
+      "status": "completed",
       "assigned_agent": null,
-      "created_at": "2026-06-18T21:08:20Z",
-      "updated_at": "2026-06-18T21:08:42Z",
-      "project_id": "PRJ-6A37E466",
-      "relevant_files": "index.html,styles.css"
+      "created_at": "2026-06-19T20:47:13Z",
+      "updated_at": "2026-06-19T20:47:56Z",
+      "project_id": "PRJ-242FD2B8",
+      "relevant_files": null
+    },
+    {
+      "id": "TSK-237BE8",
+      "title": "tsk-011",
+      "description": "Add support for listing all projects from the Unified Brain CLI.  Current behavior:  python3 brain.py project list  returns an error.  Desired behavior:  python3 brain.py project list  should display all available projects with:  - Project ID - Project Name - Status - Phase  The command should use the existing Brain API and project storage system.  The implementation must follow existing architecture patterns and avoid duplicating business logic.",
+      "status": "completed",
+      "assigned_agent": null,
+      "created_at": "2026-06-19T20:51:45Z",
+      "updated_at": "2026-06-19T20:52:33Z",
+      "project_id": "PRJ-242FD2B8",
+      "relevant_files": "brain.py core/api.py core/storage.py"
+    },
+    {
+      "id": "TSK-BBFEF9",
+      "title": "Finish TSK-013 Verification",
+      "description": "Verify that the handoff system works properly in CLI and UI",
+      "status": "todo",
+      "assigned_agent": "Codex",
+      "created_at": "2026-06-19T21:55:17Z",
+      "updated_at": "2026-06-19T21:55:19Z",
+      "project_id": "PRJ-242FD2B8",
+      "relevant_files": null
     }
   ],
   "decisions": [],
   "events": [
     {
-      "event_id": "EVT-53785423",
-      "agent_name": "System",
-      "action": "create",
-      "target_type": "project",
-      "target_id": "PRJ-6A37E466",
-      "timestamp": "2026-06-18T21:08:17Z",
-      "project_id": "PRJ-6A37E466"
-    },
-    {
-      "event_id": "EVT-50F845B4",
+      "event_id": "EVT-56ACEA0D",
       "agent_name": "System",
       "action": "set_active",
       "target_type": "project",
-      "target_id": "PRJ-6A37E466",
-      "timestamp": "2026-06-18T21:08:17Z",
-      "project_id": "PRJ-6A37E466"
+      "target_id": "PRJ-242FD2B8",
+      "timestamp": "2026-06-18T22:05:55Z",
+      "project_id": "PRJ-242FD2B8"
     },
     {
-      "event_id": "EVT-75AF93E1",
+      "event_id": "EVT-D14F2E51",
+      "agent_name": "System",
+      "action": "set_active",
+      "target_type": "project",
+      "target_id": "PRJ-242FD2B8",
+      "timestamp": "2026-06-18T22:06:18Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-A2D22857",
+      "agent_name": "System",
+      "action": "set_active",
+      "target_type": "project",
+      "target_id": "PRJ-242FD2B8",
+      "timestamp": "2026-06-18T22:06:28Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-1C5C531D",
+      "agent_name": "System",
+      "action": "set_active",
+      "target_type": "project",
+      "target_id": "PRJ-242FD2B8",
+      "timestamp": "2026-06-18T22:07:10Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-8F374C43",
+      "agent_name": "System",
+      "action": "set_active",
+      "target_type": "project",
+      "target_id": "PRJ-242FD2B8",
+      "timestamp": "2026-06-19T18:42:39Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-5DE60511",
+      "agent_name": "System",
+      "action": "set_active",
+      "target_type": "project",
+      "target_id": "PRJ-242FD2B8",
+      "timestamp": "2026-06-19T18:42:48Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-BD0B56C1",
       "agent_name": "System",
       "action": "create",
       "target_type": "task",
-      "target_id": "TSK-WEB-01",
-      "timestamp": "2026-06-18T21:08:20Z",
-      "project_id": "PRJ-6A37E466"
+      "target_id": "TSK-22B9E1",
+      "timestamp": "2026-06-19T20:47:13Z",
+      "project_id": "PRJ-242FD2B8"
     },
     {
-      "event_id": "EVT-F7B25CAF",
-      "agent_name": "System",
-      "action": "set_active",
-      "target_type": "project",
-      "target_id": "PRJ-6A37E466",
-      "timestamp": "2026-06-18T21:08:32Z",
-      "project_id": "PRJ-6A37E466"
+      "event_id": "EVT-F236AFF9",
+      "agent_name": "Antigravity",
+      "action": "start",
+      "target_type": "session",
+      "target_id": "5",
+      "timestamp": "2026-06-19T20:47:55Z",
+      "project_id": "PRJ-242FD2B8"
     },
     {
-      "event_id": "EVT-1E84F1D4",
-      "agent_name": "System",
+      "event_id": "EVT-9A8FAED8",
+      "agent_name": "Antigravity",
       "action": "update",
       "target_type": "task",
-      "target_id": "TSK-WEB-01",
-      "timestamp": "2026-06-18T21:08:42Z",
-      "project_id": "PRJ-6A37E466"
+      "target_id": "TSK-22B9E1",
+      "timestamp": "2026-06-19T20:47:56Z",
+      "project_id": "PRJ-242FD2B8"
     },
     {
-      "event_id": "EVT-95CDFB0A",
-      "agent_name": "System",
-      "action": "set_active",
-      "target_type": "project",
-      "target_id": "PRJ-6A37E466",
-      "timestamp": "2026-06-18T22:06:12Z",
-      "project_id": "PRJ-6A37E466"
+      "event_id": "EVT-B2F3B5DB",
+      "agent_name": "Antigravity",
+      "action": "end",
+      "target_type": "session",
+      "target_id": "5",
+      "timestamp": "2026-06-19T20:47:58Z",
+      "project_id": "PRJ-242FD2B8"
     },
     {
-      "event_id": "EVT-05F4D372",
+      "event_id": "EVT-AB9BF6EA",
       "agent_name": "System",
-      "action": "set_active",
-      "target_type": "project",
-      "target_id": "PRJ-6A37E466",
-      "timestamp": "2026-06-18T22:06:19Z",
-      "project_id": "PRJ-6A37E466"
+      "action": "create",
+      "target_type": "task",
+      "target_id": "TSK-237BE8",
+      "timestamp": "2026-06-19T20:51:45Z",
+      "project_id": "PRJ-242FD2B8"
     },
     {
-      "event_id": "EVT-83353B39",
-      "agent_name": "System",
-      "action": "set_active",
-      "target_type": "project",
-      "target_id": "PRJ-6A37E466",
-      "timestamp": "2026-06-18T22:07:09Z",
-      "project_id": "PRJ-6A37E466"
+      "event_id": "EVT-455BB799",
+      "agent_name": "Antigravity",
+      "action": "start",
+      "target_type": "session",
+      "target_id": "6",
+      "timestamp": "2026-06-19T20:52:10Z",
+      "project_id": "PRJ-242FD2B8"
     },
     {
-      "event_id": "EVT-7DC00D85",
+      "event_id": "EVT-5471A3D5",
+      "agent_name": "Antigravity",
+      "action": "update",
+      "target_type": "task",
+      "target_id": "TSK-237BE8",
+      "timestamp": "2026-06-19T20:52:33Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-FD5E75A7",
+      "agent_name": "Antigravity",
+      "action": "end",
+      "target_type": "session",
+      "target_id": "6",
+      "timestamp": "2026-06-19T20:52:35Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-86E421AF",
+      "agent_name": "Antigravity",
+      "action": "start",
+      "target_type": "session",
+      "target_id": "7",
+      "timestamp": "2026-06-19T21:55:13Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-1CC4C7F8",
+      "agent_name": "Antigravity",
+      "action": "create",
+      "target_type": "task",
+      "target_id": "TSK-BBFEF9",
+      "timestamp": "2026-06-19T21:55:17Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-8DCCE0F8",
+      "agent_name": "Antigravity",
+      "action": "update",
+      "target_type": "task",
+      "target_id": "TSK-BBFEF9",
+      "timestamp": "2026-06-19T21:55:19Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-904F872B",
+      "agent_name": "Antigravity",
+      "action": "end",
+      "target_type": "session",
+      "target_id": "7",
+      "timestamp": "2026-06-19T21:55:21Z",
+      "project_id": "PRJ-242FD2B8"
+    },
+    {
+      "event_id": "EVT-999EFC46",
       "agent_name": "System",
-      "action": "set_active",
-      "target_type": "project",
-      "target_id": "PRJ-6A37E466",
-      "timestamp": "2026-06-18T22:11:46Z",
-      "project_id": "PRJ-6A37E466"
+      "action": "create",
+      "target_type": "handoff",
+      "target_id": "HDF-DA5FAF",
+      "timestamp": "2026-06-19T21:55:21Z",
+      "project_id": "PRJ-242FD2B8"
     }
   ]
 }
